@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { serverApi, type Job } from '@/lib/api';
 import JobDetailView from './JobDetailView';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 type Props = { params: Promise<{ id: string }> };
 

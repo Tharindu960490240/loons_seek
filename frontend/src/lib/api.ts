@@ -53,10 +53,10 @@ export async function downloadFile(path: string, filename = 'cv') {
 
 export const assetUrl = (path?: string | null) => (path ? `${API_URL}${path}` : undefined);
 
-/** Server-side fetch for public data (SEO pages). */
-export async function serverApi<T = any>(path: string): Promise<T | null> {
+/** Server-side fetch for public data (SEO pages). Cached for 60 seconds, then refreshed in the background. */
+export async function serverApi<T = any>(path: string, revalidate = 60): Promise<T | null> {
   try {
-    const res = await fetch(`${process.env.API_INTERNAL_URL || API_URL}/api${path}`, { cache: 'no-store' });
+    const res = await fetch(`${process.env.API_INTERNAL_URL || API_URL}/api${path}`, { next: { revalidate } });
     return res.ok ? res.json() : null;
   } catch {
     return null;

@@ -1,7 +1,8 @@
 import { serverApi, type Category, type Job, type Paged } from '@/lib/api';
 import HomeView from './HomeView';
 
-export const dynamic = 'force-dynamic';
+// Served from Vercel's cache and refreshed at most once a minute: fast for every visitor
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [stats, categories, jobs, companies] = await Promise.all([
