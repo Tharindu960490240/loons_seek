@@ -1,11 +1,12 @@
-import { BadRequestException, Body, Controller, Get, Module, NotFoundException, Param, Post, Put, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Module, NotFoundException, Param, Post, Put, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import type { Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { IsIn, IsOptional, IsString, IsUrl, MaxLength, MinLength } from 'class-validator';
 import { Company, JobStatus, Role } from '../entities';
 import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth/auth.guard';
-import { fileUrl, logoUploadOptions } from '../common/upload';
+import { logoPath, logoUploadOptions, sendStoredFile, storeFile } from '../common/upload';
 import { DISTRICTS } from '../common/constants';
 
 class CompanyDto {
@@ -61,7 +62,7 @@ export class CompaniesController {
   @UseInterceptors(FileInterceptor('logo', logoUploadOptions))
   async logo(@CurrentUser() u: AuthUser, @UploadedFile() file?: Express.Multer.File) {
     if (!file) throw new BadRequestException('Please choose an image');
-    await this.companies.update({ ownerId: u.sub }, { logoUrl: fileUrl('logos', file.filename) });
+    await this.companies.update({ ownerId: u.sub }, { logoUrl: logoPath(await storeFile('logos', file)) });
     return this.companies.findOneBy({ ownerId: u.sub });
   }
 
@@ -73,5 +74,14 @@ export class CompaniesController {
   }
 }
 
-@Module({ controllers: [CompaniesController] })
+/** Company logos are public; they're streamed from storage and cached by browsers for a year. */
+@Controller('files')
+export class FilesController {
+  @Get('logos/:name')
+  async logo(@Param('name') name: string, @Res() res: Response) {
+    await sendStoredFile(res, `logos/${name}`, { cacheSeconds: 31_536_000 });
+  }
+}
+
+@Module({ controllers: [CompaniesController, FilesController] })
 export class CompaniesModule {}

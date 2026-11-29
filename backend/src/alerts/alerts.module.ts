@@ -20,6 +20,15 @@ class AlertDto {
   @IsOptional() @Matches(/^([01]\d|2[0-3]):(00|30)$/, { message: 'digestTime must be HH:00 or HH:30' }) digestTime?: string;
 }
 
+/**
+ * How daily digests are timed:
+ * - "scheduled": each user picks their time (needs a scheduler that runs every 30 minutes).
+ * - "daily": everyone gets the digest once a day at 8 AM Sri Lanka time. Default on Vercel's
+ *   Hobby plan, where cron jobs can only run once a day.
+ */
+export const digestMode = (): 'scheduled' | 'daily' =>
+  (process.env.DIGEST_MODE as 'scheduled' | 'daily') || (process.env.VERCEL ? 'daily' : 'scheduled');
+
 /** Current Sri Lanka time rounded down to the half hour, e.g. "08:30". */
 function colomboSlot(now = new Date()): string {
   const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Colombo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now);
@@ -95,6 +104,7 @@ export class AlertsService {
   /** Runs every 30 minutes and sends each daily digest at the time the user picked. */
   @Cron('0,30 * * * *')
   async digestTick() {
+    if (digestMode() === 'daily') return colomboSlot() === '08:00' ? this.sendDailyDigest() : 0;
     return this.sendDailyDigest(colomboSlot());
   }
 
@@ -112,6 +122,8 @@ export class AlertsService {
     });
     let sent = 0;
     for (const alert of alerts) {
+      // Never send the same alert twice in one day (cron retries, overlapping runs)
+      if (alert.lastSentAt && Date.now() - alert.lastSentAt.getTime() < 20 * 3_600_000) continue;
       const matched = jobs.filter((j) => this.matches(j, alert));
       if (matched.length) {
         await this.deliver(alert, matched);

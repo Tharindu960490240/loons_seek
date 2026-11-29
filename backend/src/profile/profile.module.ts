@@ -7,9 +7,8 @@ import { ArrayMaxSize, IsArray, IsDateString, IsIn, IsInt, IsOptional, IsString,
 import type { Response } from 'express';
 import { Role, SeekerProfile } from '../entities';
 import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth/auth.guard';
-import { cvUploadOptions, fileUrl } from '../common/upload';
+import { cvUploadOptions, sendStoredFile, storeFile } from '../common/upload';
 import { DISTRICTS } from '../common/constants';
-import { sendCv } from '../applications/applications.module';
 
 class ProfileDto {
   @IsOptional() @IsString() @MaxLength(120) headline?: string;
@@ -46,14 +45,14 @@ export class ProfileController {
   async uploadCv(@CurrentUser() u: AuthUser, @UploadedFile() file?: Express.Multer.File) {
     if (!file) throw new BadRequestException('Please choose a CV file');
     const p = await this.getOrCreate(u.sub);
-    return this.profiles.save({ ...p, cvUrl: fileUrl('cvs', file.filename), cvName: file.originalname });
+    return this.profiles.save({ ...p, cvUrl: await storeFile('cvs', file), cvName: file.originalname });
   }
 
   @Get('cv')
   async downloadCv(@CurrentUser() u: AuthUser, @Res() res: Response) {
     const p = await this.profiles.findOneBy({ userId: u.sub });
     if (!p?.cvUrl) throw new NotFoundException('No CV uploaded');
-    sendCv(res, p.cvUrl, p.cvName);
+    await sendStoredFile(res, p.cvUrl, { downloadName: p.cvName });
   }
 }
 

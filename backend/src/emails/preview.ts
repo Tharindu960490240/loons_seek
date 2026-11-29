@@ -2,7 +2,8 @@
  * Renders every email in every language to ./email-previews so you can check them in a browser.
  *   npm run email:preview  →  open email-previews/index.html
  */
-import { cpSync, mkdirSync, writeFileSync } from 'fs';
+import { mkdirSync, writeFileSync } from 'fs';
+import { ICON_PNG } from './icon-data';
 import { join } from 'path';
 import { Lang } from '../entities';
 import * as T from './templates';
@@ -11,7 +12,8 @@ import type { EmailJob } from './layout';
 const site = 'https://rassa.lk';
 const out = join(process.cwd(), 'email-previews');
 mkdirSync(out, { recursive: true });
-cpSync(T.ICON_DIR, join(out, 'icons'), { recursive: true });
+mkdirSync(join(out, 'icons'), { recursive: true });
+for (const [n, b64] of Object.entries(ICON_PNG)) writeFileSync(join(out, 'icons', `${n}.png`), Buffer.from(b64, 'base64'));
 
 const jobs: EmailJob[] = [
   { id: 'a1', title: 'Senior Full Stack Developer (React / Node.js)', company: 'Ceylon Tech Labs', district: 'Colombo', city: 'Colombo 03', salary: 'Rs. 450k – 650k', type: 'Full time', featured: true },

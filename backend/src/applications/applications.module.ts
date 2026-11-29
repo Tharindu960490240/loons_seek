@@ -7,11 +7,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { IsDateString, IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
 import type { Response } from 'express';
-import { resolve } from 'path';
-import { existsSync } from 'fs';
 import { Application, ApplicationStatus, Job, JobStatus, Role, SeekerProfile } from '../entities';
 import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth/auth.guard';
-import { cvUploadOptions, fileUrl, UPLOAD_DIR } from '../common/upload';
+import { cvUploadOptions, sendStoredFile, storeFile } from '../common/upload';
 import { NotificationsService } from '../alerts/notifications.service';
 import { AlertsModule } from '../alerts/alerts.module';
 import { ConfigService } from '@nestjs/config';
@@ -34,13 +32,6 @@ class InterviewDto {
 const fmtColombo = (d: Date) =>
   new Intl.DateTimeFormat('en-LK', { timeZone: 'Asia/Colombo', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(d);
 
-/** Stream a stored CV file. CVs are never exposed as public static URLs. */
-export function sendCv(res: Response, cvUrl: string, name?: string | null) {
-  const root = resolve(UPLOAD_DIR);
-  const path = resolve(root, cvUrl.replace(/^\/uploads\//, ''));
-  if (!path.startsWith(root) || !existsSync(path)) throw new NotFoundException('CV file not found');
-  res.download(path, name ?? 'cv' + path.slice(path.lastIndexOf('.')));
-}
 
 const STATUS_TEXT: Partial<Record<ApplicationStatus, string>> = {
   SHORTLISTED: 'Good news! You have been shortlisted',
@@ -90,7 +81,7 @@ export class ApplicationsService {
     let cvUrl: string | null = null;
     let cvName: string | null = null;
     if (file) {
-      cvUrl = fileUrl('cvs', file.filename);
+      cvUrl = await storeFile('cvs', file);
       cvName = file.originalname;
     } else {
       const profile = await this.profiles.findOneBy({ userId });
@@ -225,7 +216,7 @@ export class ApplicationsController {
   @Get(':id/cv')
   async cv(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Res() res: Response) {
     const app = await this.apps.cvFor(u.sub, id);
-    sendCv(res, app.cvUrl, app.cvName);
+    await sendStoredFile(res, app.cvUrl, { downloadName: app.cvName });
   }
 }
 

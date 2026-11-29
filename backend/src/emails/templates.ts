@@ -3,7 +3,7 @@
  * in the recipient's language. Run `npm run email:preview` to see them all in a browser.
  */
 import { Lang } from '../entities';
-import { join } from 'path';
+import { ICON_PNG } from './icon-data';
 import { C, button, details, esc, h1, iconLine, jobCard, layout, panel, p, spacer, toText, type EmailJob } from './layout';
 import { S, common } from './strings';
 
@@ -14,11 +14,8 @@ export interface Email {
   /** Calendar invite (.ics) for interview emails. */
   icalEvent?: { filename: string; method: 'REQUEST'; content: string };
   /** Embedded icon images referenced as cid:icon-NAME in the HTML. */
-  attachments: { filename: string; path: string; cid: string; contentDisposition: 'inline' }[];
+  attachments: { filename: string; content: Buffer; contentType: 'image/png'; cid: string; contentDisposition: 'inline' }[];
 }
-
-/** Folder with the icon PNGs (copied to dist/ on build, see nest-cli.json). */
-export const ICON_DIR = join(__dirname, 'icons');
 
 type Vars = Record<string, string | number>;
 
@@ -39,7 +36,9 @@ function finish(lang: Lang, subject: string, opts: Parameters<typeof layout>[0])
   const html = layout({ ...opts, lang });
   // Attach only the icons this email actually uses
   const used = [...new Set([...html.matchAll(/cid:icon-([a-z]+)/g)].map((m) => m[1]))];
-  const attachments = used.map((n) => ({ filename: `${n}.png`, path: join(ICON_DIR, `${n}.png`), cid: `icon-${n}`, contentDisposition: 'inline' as const }));
+  const attachments = used.map((n) => ({
+    filename: `${n}.png`, content: Buffer.from(ICON_PNG[n], 'base64'), contentType: 'image/png' as const, cid: `icon-${n}`, contentDisposition: 'inline' as const,
+  }));
   return { subject, html, text: toText(html), attachments };
 }
 

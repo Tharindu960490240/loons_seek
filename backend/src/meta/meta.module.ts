@@ -2,6 +2,8 @@ import { Controller, Get, Module } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { Category, Company, Job, JobStatus, Role, User } from '../entities';
 import { DISTRICTS } from '../common/constants';
+import { digestMode } from '../alerts/alerts.module';
+import { MAX_CV_BYTES } from '../common/upload';
 
 @Controller('meta')
 export class MetaController {
@@ -20,6 +22,12 @@ export class MetaController {
       .getRawMany();
     const map = new Map(counts.map((c) => [c.categoryId, Number(c.count)]));
     return cats.map((c) => ({ ...c, jobCount: map.get(c.id) ?? 0 }));
+  }
+
+  /** Settings the website needs to know about. */
+  @Get('config')
+  config() {
+    return { digestMode: digestMode(), maxCvMb: MAX_CV_BYTES / 1024 / 1024 };
   }
 
   @Get('districts')

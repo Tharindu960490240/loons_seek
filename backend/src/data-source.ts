@@ -2,6 +2,13 @@ import 'reflect-metadata';
 import { config } from 'dotenv';
 import { DataSource, DataSourceOptions } from 'typeorm';
 import { ENTITIES } from './entities';
+import { Init1795984817233 } from './migrations/1795984817233-Init';
+import { SearchIndexes1795984900000 } from './migrations/1795984900000-SearchIndexes';
+import { DatesAndInterviews1795986249970 } from './migrations/1795986249970-DatesAndInterviews';
+import { PasswordReset1795986857921 } from './migrations/1795986857921-PasswordReset';
+
+/** Listed explicitly (not a folder glob) so bundlers such as Vercel's include them. Add new migrations here. */
+export const MIGRATIONS = [Init1795984817233, SearchIndexes1795984900000, DatesAndInterviews1795986249970, PasswordReset1795986857921];
 
 config();
 
@@ -9,9 +16,11 @@ export const dataSourceOptions: DataSourceOptions = {
   type: 'postgres',
   url: process.env.DATABASE_URL,
   entities: ENTITIES,
-  migrations: [__dirname + '/migrations/*.{ts,js}'],
+  migrations: MIGRATIONS,
   synchronize: false,
   logging: false,
+  // Serverless functions each hold their own pool, so keep it small (use Neon's *pooled* URL)
+  extra: { max: process.env.VERCEL ? 2 : 10, connectionTimeoutMillis: 10_000 },
 };
 
 /** Used by the TypeORM CLI: npm run migration:generate / migration:run */

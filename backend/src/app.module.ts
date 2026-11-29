@@ -3,8 +3,6 @@ import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { ServeStaticModule } from '@nestjs/serve-static';
-import { join, resolve } from 'path';
 import { DatabaseModule } from './database.module';
 import { AuthModule } from './auth/auth.module';
 import { MetaModule } from './meta/meta.module';
@@ -15,19 +13,14 @@ import { ApplicationsModule } from './applications/applications.module';
 import { AlertsModule } from './alerts/alerts.module';
 import { PaymentsModule } from './payments/payments.module';
 import { AdminModule } from './admin/admin.module';
-import { UPLOAD_DIR } from './common/upload';
+import { CronModule } from './cron/cron.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    ScheduleModule.forRoot(),
+    // On Vercel there is no always-on process, so Vercel Cron calls /api/cron/* instead (see vercel.json)
+    ...(process.env.VERCEL ? [] : [ScheduleModule.forRoot()]),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
-    // Only company logos are public. CVs are served through authenticated endpoints.
-    ServeStaticModule.forRoot({
-      rootPath: join(resolve(UPLOAD_DIR), 'logos'),
-      serveRoot: '/uploads/logos',
-      serveStaticOptions: { index: false },
-    }),
     DatabaseModule,
     AuthModule,
     MetaModule,
@@ -38,6 +31,7 @@ import { UPLOAD_DIR } from './common/upload';
     AlertsModule,
     PaymentsModule,
     AdminModule,
+    CronModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
