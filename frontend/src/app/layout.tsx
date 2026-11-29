@@ -1,25 +1,50 @@
-'use client';
-import AssignmentOutlined from '@mui/icons-material/AssignmentOutlined';
-import BookmarkBorder from '@mui/icons-material/BookmarkBorder';
-import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined';
-import PersonOutline from '@mui/icons-material/PersonOutline';
-import DashShell from '@/components/DashShell';
-import { useI18n } from '@/lib/i18n';
+import type { Metadata, Viewport } from 'next';
+import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
+import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
+import '@fontsource-variable/inter';
+import '@fontsource/noto-sans-sinhala/400.css';
+import '@fontsource/noto-sans-sinhala/600.css';
+import '@fontsource/noto-sans-tamil/400.css';
+import '@fontsource/noto-sans-tamil/600.css';
+import Providers from '@/components/Providers';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import BottomNav from '@/components/BottomNav';
+import MainArea from '@/components/MainArea';
+import InstallPrompt from '@/components/InstallPrompt';
+import ServiceWorker from '@/components/ServiceWorker';
 
-export default function SeekerLayout({ children }: { children: React.ReactNode }) {
-  const { t } = useI18n();
+export const metadata: Metadata = {
+  title: { default: 'Rassa.lk – Jobs in Sri Lanka', template: '%s | Rassa.lk' },
+  description: 'Find jobs in Sri Lanka. Search thousands of vacancies in Colombo, Kandy, Galle, Jaffna and island-wide. Apply online in English, Sinhala or Tamil.',
+  applicationName: 'Rassa.lk',
+  appleWebApp: { capable: true, title: 'Rassa.lk', statusBarStyle: 'default' },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#FFFFFF' }, { media: '(prefers-color-scheme: dark)', color: '#0B1220' }],
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover', // draw under the iPhone notch / home bar; safe areas are padded in CSS
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <DashShell
-      role="SEEKER"
-      title={t('nav.dashboard')}
-      tabs={[
-        { href: '/dashboard', label: t('dash.applications'), icon: <AssignmentOutlined /> },
-        { href: '/dashboard/saved', label: t('dash.saved'), icon: <BookmarkBorder /> },
-        { href: '/dashboard/alerts', label: t('dash.alerts'), icon: <NotificationsOutlined /> },
-        { href: '/dashboard/profile', label: t('dash.profile'), icon: <PersonOutline /> },
-      ]}
-    >
-      {children}
-    </DashShell>
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <InitColorSchemeScript attribute="class" />
+        <AppRouterCacheProvider>
+          <Providers>
+            <Header />
+            <MainArea>{children}</MainArea>
+            <Footer />
+            <BottomNav />
+            <InstallPrompt />
+            <ServiceWorker />
+          </Providers>
+        </AppRouterCacheProvider>
+      </body>
+    </html>
   );
 }
