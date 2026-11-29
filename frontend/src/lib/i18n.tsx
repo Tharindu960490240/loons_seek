@@ -5,6 +5,15 @@ import type { Category, Lang } from './api';
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  'admin.approve': 'Approve',
+  'admin.reject': 'Reject',
+  'admin.reason': 'Reason for rejection',
+  'admin.approved': 'Job approved and now live. Matching job seekers are being alerted.',
+  'admin.rejected': 'Job rejected. The employer has been emailed.',
+  'admin.verified': 'Verified',
+  'admin.unverified': 'Unverified',
+  'admin.verifiedOn': 'Company verified. Their new jobs will go live without review.',
+  'admin.verifiedOff': 'Verification removed. Their new jobs will need review.',
   'toast.success': 'Success',
   'toast.error': 'Something went wrong',
   'toast.warning': 'Please note',
@@ -153,7 +162,7 @@ const en: Dict = {
   'auth.employer': "I'm hiring",
   'auth.noAccount': "Don't have an account?",
   'auth.haveAccount': 'Already have an account?',
-  'auth.demo': 'Demo: seeker@rassa.lk / employer1@rassa.lk / admin@rassa.lk — password Password123',
+  'auth.demo': 'Demo: seeker@rassa.lk / employer1@rassa.lk  — password Password123',
   'dash.applications': 'My applications',
   'dash.saved': 'Saved jobs',
   'dash.alerts': 'Job alerts',
@@ -237,6 +246,15 @@ const en: Dict = {
 };
 
 const si: Dict = {
+  'admin.approve': 'අනුමත කරන්න',
+  'admin.reject': 'ප්‍රතික්ෂේප කරන්න',
+  'admin.reason': 'ප්‍රතික්ෂේප කිරීමට හේතුව',
+  'admin.approved': 'රැකියාව අනුමත විය, දැන් සජීවීයි. ගැළපෙන අපේක්ෂකයින්ට දැනුම් දෙමින් පවතී.',
+  'admin.rejected': 'රැකියාව ප්‍රතික්ෂේප විය. සේවා යෝජකයාට ඊමේල් කර ඇත.',
+  'admin.verified': 'තහවුරු කළ',
+  'admin.unverified': 'තහවුරු නොකළ',
+  'admin.verifiedOn': 'සමාගම තහවුරු කළා. ඔවුන්ගේ නව රැකියා සමාලෝචනයකින් තොරව සජීවී වේ.',
+  'admin.verifiedOff': 'තහවුරු කිරීම ඉවත් කළා. නව රැකියා සමාලෝචනය කිරීමට සිදුවේ.',
   'toast.success': 'සාර්ථකයි',
   'toast.error': 'යමක් වැරදී ඇත',
   'toast.warning': 'කරුණාකර සලකන්න',
@@ -385,7 +403,7 @@ const si: Dict = {
   'auth.employer': 'මම සේවකයින් බඳවා ගනිමි',
   'auth.noAccount': 'ගිණුමක් නැද්ද?',
   'auth.haveAccount': 'දැනටමත් ගිණුමක් තිබේද?',
-  'auth.demo': 'Demo: seeker@rassa.lk / employer1@rassa.lk / admin@rassa.lk — මුරපදය Password123',
+  'auth.demo': 'Demo: seeker@rassa.lk / employer1@rassa.lk  — මුරපදය Password123',
   'dash.applications': 'මගේ අයදුම්පත්',
   'dash.saved': 'සුරැකි රැකියා',
   'dash.alerts': 'රැකියා ඇඟවීම්',
@@ -469,6 +487,15 @@ const si: Dict = {
 };
 
 const ta: Dict = {
+  'admin.approve': 'அங்கீகரி',
+  'admin.reject': 'நிராகரி',
+  'admin.reason': 'நிராகரிப்பதற்கான காரணம்',
+  'admin.approved': 'வேலை அங்கீகரிக்கப்பட்டு நேரலையில் உள்ளது. பொருந்தும் விண்ணப்பதாரர்களுக்கு அறிவிக்கப்படுகிறது.',
+  'admin.rejected': 'வேலை நிராகரிக்கப்பட்டது. முதலாளிக்கு மின்னஞ்சல் அனுப்பப்பட்டது.',
+  'admin.verified': 'சரிபார்க்கப்பட்டது',
+  'admin.unverified': 'சரிபார்க்கப்படவில்லை',
+  'admin.verifiedOn': 'நிறுவனம் சரிபார்க்கப்பட்டது. அவர்களின் புதிய வேலைகள் மதிப்பாய்வின்றி நேரலையாகும்.',
+  'admin.verifiedOff': 'சரிபார்ப்பு நீக்கப்பட்டது. புதிய வேலைகள் மதிப்பாய்வு செய்யப்பட வேண்டும்.',
   'toast.success': 'வெற்றி',
   'toast.error': 'ஏதோ தவறு நடந்தது',
   'toast.warning': 'கவனிக்கவும்',
@@ -617,7 +644,7 @@ const ta: Dict = {
   'auth.employer': 'நான் ஆட்சேர்க்கிறேன்',
   'auth.noAccount': 'கணக்கு இல்லையா?',
   'auth.haveAccount': 'ஏற்கனவே கணக்கு உள்ளதா?',
-  'auth.demo': 'Demo: seeker@rassa.lk / employer1@rassa.lk / admin@rassa.lk — கடவுச்சொல் Password123',
+  'auth.demo': 'Demo: seeker@rassa.lk / employer1@rassa.lk  — கடவுச்சொல் Password123',
   'dash.applications': 'என் விண்ணப்பங்கள்',
   'dash.saved': 'சேமித்த வேலைகள்',
   'dash.alerts': 'வேலை எச்சரிக்கைகள்',

@@ -16,7 +16,7 @@ import { useRequireRole } from '@/lib/auth';
 import { CompanyAvatar, EmptyState, PageTitle, StatCard } from '@/components/ui';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/components/Toast';
-import Loader from '@/components/Loader';
+import Loader, { Spinner } from '@/components/Loader';
 
 type Stats = { users: number; employers: number; jobs: number; pending: number; applications: number; revenue: number };
 type AdminCompany = { id: string; name: string; slug: string; logoUrl?: string; verified: boolean; jobCount: number; owner: { email: string; name: string } };
@@ -30,6 +30,8 @@ export default function AdminPage() {
   const [pending, setPending] = useState<Job[]>([]);
   const [companies, setCompanies] = useState<AdminCompany[]>([]);
   const [reasons, setReasons] = useState<Record<string, string>>({});
+  // Which row is waiting for the server: "verify:<companyId>" or "approve:<jobId>" / "reject:<jobId>"
+  const [busy, setBusy] = useState<string | null>(null);
 
   const load = () => {
     api<Stats>('/admin/stats').then(setStats);
@@ -42,15 +44,33 @@ export default function AdminPage() {
 
   if (!ready) return <Loader />;
 
-  const decide = async (id: string, approve: boolean) => {
-    await api(`/admin/jobs/${id}/${approve ? 'approve' : 'reject'}`, { method: 'POST', json: approve ? undefined : { reason: reasons[id] } });
-    toast(approve ? t('status.APPROVED') : t('status.REJECTED'));
-    load();
+  const decide = async (job: Job, approve: boolean) => {
+    setBusy(`${approve ? 'approve' : 'reject'}:${job.id}`);
+    try {
+      await api(`/admin/jobs/${job.id}/${approve ? 'approve' : 'reject'}`, { method: 'POST', json: approve ? undefined : { reason: reasons[job.id] } });
+      toast(approve ? t('admin.approved') : t('admin.rejected'), approve ? 'success' : 'info', { title: job.title });
+      load();
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const verify = async (id: string) => {
-    await api(`/admin/companies/${id}/verify`, { method: 'POST' });
-    load();
+  const verify = async (c: AdminCompany) => {
+    const next = !c.verified;
+    setBusy(`verify:${c.id}`);
+    // Show the new state straight away; roll back if the server says no
+    setCompanies((list) => list.map((x) => (x.id === c.id ? { ...x, verified: next } : x)));
+    try {
+      await api(`/admin/companies/${c.id}/verify`, { method: 'POST' });
+      toast(next ? t('admin.verifiedOn') : t('admin.verifiedOff'), next ? 'success' : 'info', { title: c.name });
+    } catch (e) {
+      setCompanies((list) => list.map((x) => (x.id === c.id ? { ...x, verified: c.verified } : x)));
+      toast((e as Error).message, 'error', { title: c.name });
+    } finally {
+      setBusy(null);
+    }
   };
 
   return (
@@ -84,9 +104,9 @@ export default function AdminPage() {
                   <Typography variant="body2" sx={{ mt: 1, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{j.description}</Typography>
                 </Box>
                 <Stack spacing={1} sx={{ minWidth: 240 }}>
-                  <Button variant="contained" color="success" onClick={() => decide(j.id, true)}>Approve</Button>
-                  <TextField size="small" placeholder="Reason for rejection" value={reasons[j.id] ?? ''} onChange={(e) => setReasons({ ...reasons, [j.id]: e.target.value })} />
-                  <Button variant="outlined" color="error" onClick={() => decide(j.id, false)}>Reject</Button>
+                  <Button variant="contained" color="success" loading={busy === `approve:${j.id}`} disabled={!!busy && busy !== `approve:${j.id}`} onClick={() => decide(j, true)}>{t('admin.approve')}</Button>
+                  <TextField size="small" placeholder={t('admin.reason')} value={reasons[j.id] ?? ''} onChange={(e) => setReasons({ ...reasons, [j.id]: e.target.value })} />
+                  <Button variant="outlined" color="error" loading={busy === `reject:${j.id}`} disabled={!!busy && busy !== `reject:${j.id}`} onClick={() => decide(j, false)}>{t('admin.reject')}</Button>
                 </Stack>
               </Stack>
             </Card>
@@ -104,8 +124,20 @@ export default function AdminPage() {
                   <Typography fontWeight={700} component={Link} href={`/companies/${c.slug}`} sx={{ color: 'inherit', textDecoration: 'none' }}>{c.name}</Typography>
                   <Typography variant="body2" color="text.secondary" noWrap>{c.owner.email} · {c.jobCount} jobs</Typography>
                 </Box>
-                <Chip size="small" label={c.verified ? 'Verified' : 'Unverified'} color={c.verified ? 'info' : 'default'} />
-                <Switch checked={c.verified} onChange={() => verify(c.id)} />
+                <Chip size="small" label={c.verified ? t('admin.verified') : t('admin.unverified')} color={c.verified ? 'info' : 'default'} sx={{ display: { xs: 'none', sm: 'inline-flex' } }} />
+                <Box sx={{ position: 'relative', display: 'inline-flex' }}>
+                  <Switch
+                    checked={c.verified}
+                    disabled={busy === `verify:${c.id}`}
+                    onChange={() => verify(c)}
+                    slotProps={{ input: { 'aria-label': `${t('admin.verified')}: ${c.name}` } }}
+                  />
+                  {busy === `verify:${c.id}` && (
+                    <Box sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
+                      <Spinner size={22} />
+                    </Box>
+                  )}
+                </Box>
               </Stack>
             </Card>
           ))}
