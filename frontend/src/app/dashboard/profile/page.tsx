@@ -120,7 +120,7 @@ export default function ProfilePage() {
             {t('profile.uploadCv')}
             <input hidden type="file" accept=".pdf,.doc,.docx" onChange={(e) => uploadCv(e.target.files?.[0])} />
           </Button>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>PDF / Word · max 5 MB</Typography>
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>PDF / Word · max 4 MB</Typography>
         </Paper>
         <Box sx={{ mt: 3 }}><ChangePasswordCard /></Box>
       </Grid>

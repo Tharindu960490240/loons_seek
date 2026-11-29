@@ -1,54 +1,51 @@
 'use client';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useRef, useState } from 'react';
-import {
-  Alert, Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
-  Grid, Stack, Typography,
-} from '@mui/material';
-import WorkOutline from '@mui/icons-material/WorkOutline';
-import HourglassEmpty from '@mui/icons-material/HourglassEmpty';
-import PeopleOutline from '@mui/icons-material/PeopleOutline';
-import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
-import BoltRounded from '@mui/icons-material/BoltRounded';
-import EditOutlined from '@mui/icons-material/EditOutlined';
-import { api, type Job } from '@/lib/api';
-import { EmptyState, StatCard, StatusChip } from '@/components/ui';
+import { useEffect, useState } from 'react';
+import { Alert, Box, Button, FormControl, Grid, InputLabel, MenuItem, Paper, Select, Stack, TextField, Typography } from '@mui/material';
+import UploadFile from '@mui/icons-material/UploadFile';
+import Verified from '@mui/icons-material/Verified';
+import { api, type CompanyLite } from '@/lib/api';
+import { DISTRICTS } from '@/lib/constants';
+import { CompanyAvatar } from '@/components/ui';
 import { useI18n } from '@/lib/i18n';
+import { useAuth } from '@/lib/auth';
 import { useToast } from '@/components/Toast';
-import { useMobile } from '@/lib/useMobile';
+import ChangePasswordCard from '@/components/ChangePasswordCard';
 import Loader from '@/components/Loader';
 
-type Stats = { active: number; pending: number; applications: number; views: number; company: { verified: boolean } };
-type Pricing = { amount: number; days: number; devMode: boolean };
+const SIZES = ['1-10', '11-50', '51-200', '201-1000', '1000+'];
 
-function EmployerHome() {
-  const { t, catName } = useI18n();
+export default function CompanyProfilePage() {
+  const { t } = useI18n();
+  const { refresh } = useAuth();
   const toast = useToast();
-  const router = useRouter();
-  const params = useSearchParams();
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [jobs, setJobs] = useState<Job[] | null>(null);
-  const [featureJob, setFeatureJob] = useState<Job | null>(null);
-
-  const load = () => {
-    api<Stats>('/jobs/mine/stats').then(setStats).catch(() => undefined);
-    api<Job[]>('/jobs/mine/list').then(setJobs).catch(() => setJobs([]));
-  };
-  useEffect(load, []);
+  const [c, setC] = useState<CompanyLite | null>(null);
 
   useEffect(() => {
-    if (params.get('paid')) {
-      toast(t('emp.paid'));
-      router.replace('/employer');
-    }
-  }, [params, router, toast, t]);
+    api<CompanyLite>('/companies/me/profile').then(setC);
+  }, []);
 
-  const setClosed = async (job: Job, close: boolean) => {
+  if (!c) return <Loader />;
+  const set = (k: keyof CompanyLite) => (e: { target: { value: string } }) => setC({ ...c, [k]: e.target.value });
+
+  const save = async () => {
     try {
-      await api(`/jobs/${job.id}/${close ? 'close' : 'reopen'}`, { method: 'POST' });
-      toast(close ? t('status.CLOSED') : t('emp.reopen'), 'info', { title: job.title });
-      load();
+      await api('/companies/me/profile', {
+        method: 'PUT',
+        json: { name: c.name, website: c.website || undefined, about: c.about || undefined, industry: c.industry || undefined, district: c.district || undefined, size: c.size || undefined },
+      });
+      await refresh();
+      toast(t('common.saved'));
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    }
+  };
+
+  const uploadLogo = async (file?: File) => {
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('logo', file);
+    try {
+      setC(await api('/companies/me/logo', { method: 'POST', body: fd }));
     } catch (e) {
       toast((e as Error).message, 'error');
     }
@@ -56,121 +53,48 @@ function EmployerHome() {
 
   return (
     <Stack spacing={3}>
-      {stats && !stats.company.verified && <Alert severity="info">{t('emp.pendingNote')}</Alert>}
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 6, md: 3 }}><StatCard label={t('emp.active')} value={stats?.active ?? '–'} icon={<WorkOutline />} /></Grid>
-        <Grid size={{ xs: 6, md: 3 }}><StatCard label={t('emp.pending')} value={stats?.pending ?? '–'} icon={<HourglassEmpty />} color="warning.main" /></Grid>
-        <Grid size={{ xs: 6, md: 3 }}><StatCard label={t('emp.applications')} value={stats?.applications ?? '–'} icon={<PeopleOutline />} color="success.main" /></Grid>
-        <Grid size={{ xs: 6, md: 3 }}><StatCard label={t('emp.views')} value={stats?.views ?? '–'} icon={<VisibilityOutlined />} color="info.main" /></Grid>
-      </Grid>
-
-      <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
-        <Typography variant="h5">{t('emp.yourJobs')}</Typography>
-        <Button component={Link} href="/employer/jobs/new" variant="contained">{t('nav.postJob')}</Button>
+    <Paper variant="outlined" sx={{ p: { xs: 2.5, md: 4 } }}>
+      <Stack spacing={3}>
+        <Stack direction="row" spacing={3} sx={{ alignItems: 'center' }}>
+          <CompanyAvatar company={c} size={88} />
+          <Box>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              <Typography variant="h6">{c.name}</Typography>
+              {c.verified && <Verified color="info" />}
+            </Stack>
+            <Button component="label" startIcon={<UploadFile />} size="small" sx={{ mt: 1 }}>
+              {t('form.logo')}
+              <input hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => uploadLogo(e.target.files?.[0])} />
+            </Button>
+          </Box>
+        </Stack>
+        {!c.verified && <Alert severity="info">{t('emp.pendingNote')}</Alert>}
+        <Grid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 6 }}><TextField label={t('auth.company')} value={c.name} onChange={set('name')} /></Grid>
+          <Grid size={{ xs: 12, sm: 6 }}><TextField label={t('form.website')} value={c.website ?? ''} onChange={set('website')} placeholder="https://" /></Grid>
+          <Grid size={{ xs: 12, sm: 4 }}><TextField label={t('form.industry')} value={c.industry ?? ''} onChange={set('industry')} /></Grid>
+          <Grid size={{ xs: 6, sm: 4 }}>
+            <FormControl fullWidth>
+              <InputLabel>{t('filters.district')}</InputLabel>
+              <Select label={t('filters.district')} value={c.district ?? ''} onChange={set('district')}>
+                {DISTRICTS.map((d) => <MenuItem key={d} value={d}>{d}</MenuItem>)}
+              </Select>
+            </FormControl>
+          </Grid>
+          <Grid size={{ xs: 6, sm: 4 }}>
+            <FormControl fullWidth>
+              <InputLabel>{t('form.size')}</InputLabel>
+              <Select label={t('form.size')} value={c.size ?? ''} onChange={set('size')}>
+                {SIZES.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+              </Select>
+            </FormControl>
+          </Grid>
+        </Grid>
+        <TextField label={t('form.about')} value={c.about ?? ''} onChange={set('about')} multiline minRows={5} />
+        <Box><Button variant="contained" size="large" onClick={save}>{t('common.save')}</Button></Box>
       </Stack>
-
-      {!jobs && <Loader />}
-      {jobs?.length === 0 && <EmptyState title={t('emp.noJobs')} action={{ href: '/employer/jobs/new', label: t('nav.postJob') }} />}
-      {jobs?.map((j) => (
-        <Card key={j.id} sx={{ p: 2.5 }}>
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: { md: 'center' } }}>
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 0.5, flexWrap: 'wrap', rowGap: 0.5 }}>
-                <StatusChip status={j.status} />
-                {j.featured && <Chip size="small" color="secondary" icon={<BoltRounded />} label={t('job.featured')} />}
-              </Stack>
-              <Typography component={Link} href={`/jobs/${j.id}`} variant="h6" sx={{ color: 'inherit', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}>
-                {j.title}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {catName(j.category)} · {j.district} · {t('job.views', { n: j.views })} · {t('job.closes', { date: new Date(j.expiresAt).toLocaleDateString() })}
-              </Typography>
-              {j.status === 'REJECTED' && j.rejectReason && <Typography variant="body2" color="error">{j.rejectReason}</Typography>}
-            </Box>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'auto auto auto auto' }, gap: 1 }}>
-              <Button component={Link} href={`/employer/jobs/${j.id}/applicants`} variant="contained" color="success" startIcon={<PeopleOutline />}>
-                {j.applicationCount ?? 0}
-              </Button>
-              <Button component={Link} href={`/employer/jobs/${j.id}/edit`} variant="outlined" startIcon={<EditOutlined />}>{t('emp.edit')}</Button>
-              {j.status === 'APPROVED' && (
-                <Button variant="outlined" color="secondary" startIcon={<BoltRounded />} onClick={() => setFeatureJob(j)}>{t('emp.feature')}</Button>
-              )}
-              {j.status === 'CLOSED' ? (
-                <Button onClick={() => setClosed(j, false)}>{t('emp.reopen')}</Button>
-              ) : (
-                <Button color="inherit" onClick={() => setClosed(j, true)}>{t('emp.close')}</Button>
-              )}
-            </Box>
-          </Stack>
-        </Card>
-      ))}
-
-      {featureJob && <FeatureDialog job={featureJob} onClose={() => setFeatureJob(null)} onPaid={() => { setFeatureJob(null); toast(t('emp.paid')); load(); }} />}
+    </Paper>
+    <Box sx={{ maxWidth: 560 }}><ChangePasswordCard /></Box>
     </Stack>
   );
-}
-
-/** Starts a PayHere checkout by auto-submitting a hidden form (PayHere's redirect flow). */
-function FeatureDialog({ job, onClose, onPaid }: { job: Job; onClose: () => void; onPaid: () => void }) {
-  const { t } = useI18n();
-  const toast = useToast();
-  const mobile = useMobile();
-  const [pricing, setPricing] = useState<Pricing | null>(null);
-  const [checkout, setCheckout] = useState<{ action: string; fields: Record<string, string>; orderId: string; devMode: boolean } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    api<Pricing>('/payments/pricing').then(setPricing);
-  }, []);
-
-  useEffect(() => {
-    if (checkout && !checkout.devMode) formRef.current?.submit();
-  }, [checkout]);
-
-  const pay = async () => {
-    setBusy(true);
-    try {
-      const c = await api(`/payments/featured/${job.id}`, { method: 'POST' });
-      if (c.devMode) {
-        await api(`/payments/${c.orderId}/dev-confirm`, { method: 'POST' });
-        onPaid();
-      } else {
-        setCheckout(c); // auto-submits to PayHere; keep the spinner while redirecting
-      }
-    } catch (e) {
-      toast((e as Error).message, 'error');
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Dialog open onClose={onClose} maxWidth="xs" fullWidth fullScreen={mobile}>
-      <DialogTitle sx={{ fontWeight: 700 }}>{t('emp.featureTitle')}</DialogTitle>
-      <DialogContent>
-        <Typography fontWeight={600} gutterBottom>{job.title}</Typography>
-        <Typography color="text.secondary">{t('emp.featureText', { days: pricing?.days ?? 30 })}</Typography>
-        <Box sx={{ my: 3, p: 2, borderRadius: 3, bgcolor: 'action.hover', textAlign: 'center' }}>
-          <Typography variant="h4" fontWeight={800} color="primary">Rs. {pricing?.amount.toLocaleString() ?? '…'}</Typography>
-          <Typography variant="body2" color="text.secondary">{pricing?.days} days · Visa / Master / eZ Cash / Genie</Typography>
-        </Box>
-        {pricing?.devMode && <Alert severity="warning">{t('emp.devPay')}</Alert>}
-        {checkout && !checkout.devMode && (
-          <form ref={formRef} method="post" action={checkout.action}>
-            {Object.entries(checkout.fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-          </form>
-        )}
-      </DialogContent>
-      <DialogActions sx={{ p: 3, pt: 0 }}>
-        <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="contained" onClick={pay} loading={busy} disabled={!pricing}>
-          {t('emp.payWith', { amount: pricing?.amount.toLocaleString() ?? '' })}
-        </Button>
-      </DialogActions>
-    </Dialog>
-  );
-}
-
-export default function EmployerPage() {
-  return <Suspense fallback={<Loader />}><EmployerHome /></Suspense>;
 }

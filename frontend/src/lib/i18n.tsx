@@ -5,6 +5,7 @@ import type { Category, Lang } from './api';
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  'alerts.fixedTime': 'Sent every morning around 8:00 AM (Sri Lanka time)',
   'alerts.deleted': 'Alert deleted',
   'nav.myJobs': 'My jobs',
   'nav.home': 'Home',
@@ -132,7 +133,7 @@ const en: Dict = {
   'job.views': '{n} views',
   'apply.title': 'Apply for {title}',
   'apply.useProfileCv': 'Use my saved CV ({name})',
-  'apply.uploadCv': 'Upload CV (PDF or Word, max 5 MB)',
+  'apply.uploadCv': 'Upload CV (PDF or Word, max 4 MB)',
   'apply.coverLetter': 'Cover letter (optional)',
   'apply.submit': 'Submit application',
   'apply.success': 'Application sent! Good luck.',
@@ -232,6 +233,7 @@ const en: Dict = {
 };
 
 const si: Dict = {
+  'alerts.fixedTime': 'සෑම උදෑසනකම පෙ.ව. 8:00 පමණ එවනු ලැබේ',
   'alerts.deleted': 'ඇඟවීම මකා දමන ලදී',
   'nav.myJobs': 'මගේ රැකියා',
   'nav.home': 'මුල් පිටුව',
@@ -359,7 +361,7 @@ const si: Dict = {
   'job.views': 'බැලීම් {n}',
   'apply.title': '{title} සඳහා අයදුම් කරන්න',
   'apply.useProfileCv': 'මගේ සුරකින ලද CV භාවිතා කරන්න ({name})',
-  'apply.uploadCv': 'CV උඩුගත කරන්න (PDF හෝ Word, උපරිම 5 MB)',
+  'apply.uploadCv': 'CV උඩුගත කරන්න (PDF හෝ Word, උපරිම 4 MB)',
   'apply.coverLetter': 'ආවරණ ලිපිය (අත්‍යවශ්‍ය නැත)',
   'apply.submit': 'අයදුම්පත යවන්න',
   'apply.success': 'අයදුම්පත යැවුණා! සුබ පැතුම්.',
@@ -459,6 +461,7 @@ const si: Dict = {
 };
 
 const ta: Dict = {
+  'alerts.fixedTime': 'ஒவ்வொரு காலையும் சுமார் 8:00 மணிக்கு அனுப்பப்படும்',
   'alerts.deleted': 'எச்சரிக்கை நீக்கப்பட்டது',
   'nav.myJobs': 'என் வேலைகள்',
   'nav.home': 'முகப்பு',
@@ -586,7 +589,7 @@ const ta: Dict = {
   'job.views': '{n} பார்வைகள்',
   'apply.title': '{title} க்கு விண்ணப்பி',
   'apply.useProfileCv': 'சேமித்த CV ஐ பயன்படுத்து ({name})',
-  'apply.uploadCv': 'CV பதிவேற்று (PDF அல்லது Word, அதிகபட்சம் 5 MB)',
+  'apply.uploadCv': 'CV பதிவேற்று (PDF அல்லது Word, அதிகபட்சம் 4 MB)',
   'apply.coverLetter': 'அறிமுகக் கடிதம் (விருப்பம்)',
   'apply.submit': 'விண்ணப்பத்தை சமர்ப்பி',
   'apply.success': 'விண்ணப்பம் அனுப்பப்பட்டது! வாழ்த்துகள்.',

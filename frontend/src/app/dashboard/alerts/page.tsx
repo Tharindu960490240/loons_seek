@@ -39,9 +39,11 @@ function AlertsInner() {
   });
   const [digest, setDigest] = useState<Dayjs | null>(dayjs().tz(LK_TZ).hour(8).minute(0));
 
+  const [digestMode, setDigestMode] = useState<'scheduled' | 'daily'>('scheduled');
   const load = () => api<AlertRow[]>('/alerts').then(setAlerts).catch(() => undefined);
   useEffect(() => {
     load();
+    api<{ digestMode: 'scheduled' | 'daily' }>('/meta/config').then((c) => setDigestMode(c.digestMode)).catch(() => undefined);
     api<Category[]>('/meta/categories').then(setCategories).catch(() => undefined);
   }, []);
 
@@ -57,7 +59,7 @@ function AlertsInner() {
           keywords: form.keywords || undefined,
           district: form.district || undefined,
           categoryId: form.categoryId || undefined,
-          digestTime: form.frequency === 'DAILY' && digest?.isValid() ? digest.minute(digest.minute() < 30 ? 0 : 30).format('HH:mm') : undefined,
+          digestTime: form.frequency === 'DAILY' && digestMode === 'scheduled' && digest?.isValid() ? digest.minute(digest.minute() < 30 ? 0 : 30).format('HH:mm') : undefined,
         },
       });
       toast(t('common.saved'));
@@ -129,7 +131,10 @@ function AlertsInner() {
                 <ToggleButton value="DAILY">{t('alerts.DAILY')}</ToggleButton>
               </ToggleButtonGroup>
             </Box>
-            {form.frequency === 'DAILY' && (
+            {form.frequency === 'DAILY' && digestMode === 'daily' && (
+              <Alert severity="info" variant="outlined">{t('alerts.fixedTime')}</Alert>
+            )}
+            {form.frequency === 'DAILY' && digestMode === 'scheduled' && (
               <TimePicker
                 label={t('alerts.digestTime')}
                 value={digest}
@@ -160,7 +165,7 @@ function AlertsInner() {
                   </Typography>
                   <Stack direction="row" spacing={1} sx={{ mt: 1.5, flexWrap: 'wrap', rowGap: 1 }}>
                     {a.channels.map((c) => <Chip key={c} size="small" icon={CH_ICON[c]} label={t(`alerts.${c}`)} />)}
-                    <Chip size="small" variant="outlined" label={a.frequency === 'DAILY' && a.digestTime ? `${t('alerts.DAILY')} · ${dayjs(`2000-01-01T${a.digestTime}`).format('h:mm A')}` : t(`alerts.${a.frequency}`)} />
+                    <Chip size="small" variant="outlined" label={a.frequency === 'DAILY' && a.digestTime && digestMode === 'scheduled' ? `${t('alerts.DAILY')} · ${dayjs(`2000-01-01T${a.digestTime}`).format('h:mm A')}` : t(`alerts.${a.frequency}`)} />
                   </Stack>
                 </Box>
                 <Stack direction="row" sx={{ alignItems: 'center' }}>
