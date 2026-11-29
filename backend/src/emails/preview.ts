@@ -1,0 +1,56 @@
+/**
+ * Renders every email in every language to ./email-previews so you can check them in a browser.
+ *   npm run email:preview  →  open email-previews/index.html
+ */
+import { cpSync, mkdirSync, writeFileSync } from 'fs';
+import { join } from 'path';
+import { Lang } from '../entities';
+import * as T from './templates';
+import type { EmailJob } from './layout';
+
+const site = 'https://rassa.lk';
+const out = join(process.cwd(), 'email-previews');
+mkdirSync(out, { recursive: true });
+cpSync(T.ICON_DIR, join(out, 'icons'), { recursive: true });
+
+const jobs: EmailJob[] = [
+  { id: 'a1', title: 'Senior Full Stack Developer (React / Node.js)', company: 'Ceylon Tech Labs', district: 'Colombo', city: 'Colombo 03', salary: 'Rs. 450k – 650k', type: 'Full time', featured: true },
+  { id: 'a2', title: 'QA Automation Engineer', company: 'Ceylon Tech Labs', district: 'Colombo', city: 'Colombo 07', salary: 'Rs. 250k – 380k', type: 'Full time' },
+  { id: 'a3', title: 'Accounts Executive', company: 'Serendib Finance PLC', district: 'Kandy', salary: 'Rs. 95k – 125k', type: 'Full time' },
+  { id: 'a4', title: 'Front Office Executive', company: 'Lanka Bay Resorts', district: 'Galle', city: 'Unawatuna', salary: 'Rs. 85k – 110k', type: 'Full time' },
+];
+const interviewAt = new Date('2026-12-03T04:30:00Z'); // 10:00 AM Sri Lanka
+
+const build = (lang: Lang): Record<string, T.Email> => ({
+  '01-welcome-seeker': T.welcomeEmail({ lang, site, name: 'Nimal Perera', role: 'SEEKER' }),
+  '02-welcome-employer': T.welcomeEmail({ lang, site, name: 'Dilani Fernando', role: 'EMPLOYER', company: 'Ceylon Tech Labs' }),
+  '03-password-reset': T.passwordResetEmail({ lang, site, name: 'Nimal Perera', email: 'nimal@example.lk', link: `${site}/reset-password?token=3f9a1c0e7b5d4e2f8a6b1c3d5e7f9a0b2c4d6e8f0a1b3c5d7e9f1a2b4c6d8e0f` }),
+  '04-password-changed': T.passwordChangedEmail({ lang, site, name: 'Nimal Perera', email: 'nimal@example.lk', when: new Date('2026-11-30T03:15:00Z') }),
+  '05-job-alert-digest': T.jobAlertEmail({ lang, site, name: 'Nimal Perera', alertLabel: 'developer · Colombo', jobs, allUrl: `${site}/jobs?q=developer&district=Colombo` }),
+  '06-job-alert-single': T.jobAlertEmail({ lang, site, name: 'Nimal Perera', alertLabel: 'accountant', jobs: [jobs[2]], allUrl: `${site}/jobs` }),
+  '07-application-sent': T.applicationSentEmail({ lang, site, name: 'Nimal Perera', job: jobs[1] }),
+  '08-new-applicant': T.newApplicantEmail({ lang, site, employerName: 'Dilani Fernando', job: jobs[1], jobId: 'a2', applicant: { name: 'Nimal Perera', headline: 'Full stack developer', district: 'Colombo', experience: 4, skills: ['React', 'Node.js', 'PostgreSQL', 'Playwright'] } }),
+  '09-shortlisted': T.statusEmail({ lang, site, name: 'Nimal Perera', status: 'SHORTLISTED', job: jobs[1] }),
+  '10-interview-invite': T.interviewEmail({ lang, site, name: 'Nimal Perera', job: jobs[1], when: interviewAt, location: 'Level 5, 123 Galle Road, Colombo 03', note: 'Please bring your NIC and original certificates. Ask for Dilani at reception.', applicationId: 'demo', organizerEmail: 'interviews@rassa.lk' }),
+  '11-hired': T.statusEmail({ lang, site, name: 'Nimal Perera', status: 'HIRED', job: jobs[1] }),
+  '12-not-selected': T.statusEmail({ lang, site, name: 'Nimal Perera', status: 'REJECTED', job: jobs[1] }),
+  '13-job-approved': T.jobApprovedEmail({ lang, site, name: 'Dilani Fernando', job: jobs[1], days: 30 }),
+  '14-job-needs-changes': T.jobRejectedEmail({ lang, site, name: 'Dilani Fernando', job: jobs[1], reason: 'Please add a salary range and remove the personal phone number from the description.' }),
+  '15-payment-receipt': T.receiptEmail({ lang, site, name: 'Dilani Fernando', jobTitle: jobs[0].title, orderId: 'RL1796001234A1B2', amount: 2500, currency: 'LKR', days: 30, paidAt: new Date('2026-11-30T03:20:00Z'), featuredUntil: new Date('2026-12-30T03:20:00Z'), ref: '320025123456' }),
+});
+
+const rows: string[] = [];
+for (const lang of ['EN', 'SI', 'TA'] as Lang[]) {
+  for (const [name, email] of Object.entries(build(lang))) {
+    const file = `${name}.${lang.toLowerCase()}.html`;
+    writeFileSync(join(out, file), email.html.replace(/cid:icon-([a-z]+)/g, 'icons/$1.png'));
+    writeFileSync(join(out, `${name}.${lang.toLowerCase()}.txt`), `Subject: ${email.subject}\n\n${email.text}\n`);
+    if (email.icalEvent) writeFileSync(join(out, `${name}.ics`), email.icalEvent.content);
+    rows.push(`<tr><td>${lang}</td><td><a href="${file}">${name}</a></td><td>${email.subject.replace(/</g, '&lt;')}</td><td><a href="${file.replace('.html', '.txt')}">text</a></td></tr>`);
+  }
+}
+writeFileSync(
+  join(out, 'index.html'),
+  `<!doctype html><meta charset="utf-8"><title>Rassa.lk emails</title><style>body{font-family:system-ui;margin:40px}td{padding:6px 12px;border-bottom:1px solid #eee}</style><h1>Rassa.lk email previews</h1><table>${rows.join('')}</table>`,
+);
+console.log(`Wrote ${rows.length} previews to ${out}/index.html`);
