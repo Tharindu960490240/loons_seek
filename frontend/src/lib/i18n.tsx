@@ -5,6 +5,10 @@ import type { Category, Lang } from './api';
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  'toast.success': 'Success',
+  'toast.error': 'Something went wrong',
+  'toast.warning': 'Please note',
+  'toast.info': 'Information',
   'alerts.fixedTime': 'Sent every morning around 8:00 AM (Sri Lanka time)',
   'alerts.deleted': 'Alert deleted',
   'nav.myJobs': 'My jobs',
@@ -233,6 +237,10 @@ const en: Dict = {
 };
 
 const si: Dict = {
+  'toast.success': 'සාර්ථකයි',
+  'toast.error': 'යමක් වැරදී ඇත',
+  'toast.warning': 'කරුණාකර සලකන්න',
+  'toast.info': 'තොරතුරු',
   'alerts.fixedTime': 'සෑම උදෑසනකම පෙ.ව. 8:00 පමණ එවනු ලැබේ',
   'alerts.deleted': 'ඇඟවීම මකා දමන ලදී',
   'nav.myJobs': 'මගේ රැකියා',
@@ -461,6 +469,10 @@ const si: Dict = {
 };
 
 const ta: Dict = {
+  'toast.success': 'வெற்றி',
+  'toast.error': 'ஏதோ தவறு நடந்தது',
+  'toast.warning': 'கவனிக்கவும்',
+  'toast.info': 'தகவல்',
   'alerts.fixedTime': 'ஒவ்வொரு காலையும் சுமார் 8:00 மணிக்கு அனுப்பப்படும்',
   'alerts.deleted': 'எச்சரிக்கை நீக்கப்பட்டது',
   'nav.myJobs': 'என் வேலைகள்',
