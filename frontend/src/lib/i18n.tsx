@@ -244,6 +244,13 @@ const en: Dict = {
   'time.minutes': '{n}m ago',
   'time.hours': '{n}h ago',
   'time.days': '{n}d ago',
+  'legal.privacy': 'Privacy Policy',
+  'legal.terms': 'Terms of Use',
+  'legal.contents': 'On this page',
+  'legal.effective': 'Effective {date}',
+  'legal.langNote': 'This is a translation. If it differs from the English version, the English version applies.',
+  'auth.agree': 'I agree to the {terms} and {privacy}',
+  'auth.agreeRequired': 'Please accept the Terms of Use and Privacy Policy to continue.',
   'footer.rights': 'Made in Sri Lanka',
 };
 
@@ -487,6 +494,13 @@ const si: Dict = {
   'time.minutes': 'මිනි. {n}කට පෙර',
   'time.hours': 'පැය {n}කට පෙර',
   'time.days': 'දින {n}කට පෙර',
+  'legal.privacy': 'පෞද්ගලිකත්ව ප්‍රතිපත්තිය',
+  'legal.terms': 'භාවිත නියම',
+  'legal.contents': 'මෙම පිටුවේ',
+  'legal.effective': '{date} සිට බලපැවැත්වේ',
+  'legal.langNote': 'මෙය පරිවර්තනයකි. එය ඉංග්‍රීසි පිටපතට වඩා වෙනස් නම්, ඉංග්‍රීසි පිටපත අදාළ වේ.',
+  'auth.agree': 'මම {terms} සහ {privacy} වලට එකඟ වෙමි',
+  'auth.agreeRequired': 'ඉදිරියට යාමට භාවිත නියම සහ පෞද්ගලිකත්ව ප්‍රතිපත්තිය පිළිගන්න.',
   'footer.rights': 'ශ්‍රී ලංකාවේ නිර්මිතයි',
 };
 
@@ -730,6 +744,13 @@ const ta: Dict = {
   'time.minutes': '{n} நிமி. முன்',
   'time.hours': '{n} மணி. முன்',
   'time.days': '{n} நாள் முன்',
+  'legal.privacy': 'தனியுரிமைக் கொள்கை',
+  'legal.terms': 'பயன்பாட்டு விதிமுறைகள்',
+  'legal.contents': 'இந்தப் பக்கத்தில்',
+  'legal.effective': '{date} முதல் நடைமுறையில்',
+  'legal.langNote': 'இது ஒரு மொழிபெயர்ப்பு. ஆங்கிலப் பதிப்பிலிருந்து வேறுபட்டால், ஆங்கிலப் பதிப்பே பொருந்தும்.',
+  'auth.agree': '{terms} மற்றும் {privacy} ஆகியவற்றுக்கு ஒப்புக்கொள்கிறேன்',
+  'auth.agreeRequired': 'தொடர பயன்பாட்டு விதிமுறைகளையும் தனியுரிமைக் கொள்கையையும் ஏற்றுக்கொள்ளுங்கள்.',
   'footer.rights': 'இலங்கையில் உருவாக்கப்பட்டது',
 };
 

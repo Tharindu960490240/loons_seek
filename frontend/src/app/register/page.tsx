@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
-import { Box, Button, Link as MuiLink, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Box, Button, Checkbox, FormControlLabel, FormHelperText, Link as MuiLink, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import PasswordField from '@/components/PasswordField';
 import { useToast } from '@/components/Toast';
 import { checkPassword } from '@/lib/password';
@@ -22,11 +22,17 @@ function RegisterForm() {
   const [role, setRole] = useState<'SEEKER' | 'EMPLOYER'>(params.get('role') === 'EMPLOYER' ? 'EMPLOYER' : 'SEEKER');
   const [form, setForm] = useState({ name: '', email: '', password: '', phone: '', companyName: '' });
   const [busy, setBusy] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const [agreeError, setAgreeError] = useState(false);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!checkPassword(form.password, { email: form.email, name: form.name }).valid) return toast(t('pw.notStrong'), 'warning');
+    if (!agreed) {
+      setAgreeError(true);
+      return toast(t('auth.agreeRequired'), 'warning');
+    }
     setBusy(true);
     try {
       const user = await register({
@@ -35,6 +41,7 @@ function RegisterForm() {
         companyName: role === 'EMPLOYER' ? form.companyName : undefined,
         role,
         language: lang,
+        acceptTerms: true,
       });
       toast(t('auth.welcomeToast', { name: user.name.split(' ')[0] }));
       router.push(role === 'EMPLOYER' ? '/employer/company?welcome=1' : homeFor(user));
@@ -103,6 +110,21 @@ function RegisterForm() {
           showStrength
           context={{ email: form.email, name: form.name }}
         />
+        <Box>
+          <FormControlLabel
+            sx={{ alignItems: 'flex-start', mx: 0, gap: 0.5 }}
+            control={
+              <Checkbox
+                checked={agreed}
+                onChange={(e) => { setAgreed(e.target.checked); if (e.target.checked) setAgreeError(false); }}
+                sx={{ p: 0.75, mt: -0.5, ml: -0.75, ...(agreeError && { color: 'error.main' }) }}
+                slotProps={{ input: { 'aria-describedby': agreeError ? 'agree-error' : undefined } }}
+              />
+            }
+            label={<Typography variant="body2" sx={{ lineHeight: 1.6 }}><AgreeText /></Typography>}
+          />
+          {agreeError && <FormHelperText id="agree-error" error sx={{ ml: 4 }}>{t('auth.agreeRequired')}</FormHelperText>}
+        </Box>
         <Button type="submit" variant="contained" size="large" loading={busy}>
           {t('nav.register')}
         </Button>
@@ -113,6 +135,22 @@ function RegisterForm() {
         </Box>
       </Stack>
     </AuthCard>
+  );
+}
+
+/** "I agree to the {terms} and {privacy}" with both placeholders as links. Word order differs per language, so split on the tokens. */
+function AgreeText() {
+  const { t } = useI18n();
+  // Links open in a new tab so the half-filled form is not lost. Clicking them must not tick the box.
+  const link = (href: string, label: string) => (
+    <MuiLink key={href} href={href} target="_blank" rel="noopener" fontWeight={600} onClick={(e) => e.stopPropagation()}>{label}</MuiLink>
+  );
+  return (
+    <>
+      {t('auth.agree').split(/(\{terms\}|\{privacy\})/).map((part, i) =>
+        part === '{terms}' ? link('/terms', t('legal.terms')) : part === '{privacy}' ? link('/privacy', t('legal.privacy')) : <span key={i}>{part}</span>,
+      )}
+    </>
   );
 }
 

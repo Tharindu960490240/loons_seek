@@ -30,9 +30,19 @@ export default function Footer() {
             </Grid>
           ))}
         </Grid>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: { xs: 2, md: 5 } }}>
-          © {new Date().getFullYear()} Rassa.lk · {t('footer.rights')}
-        </Typography>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={{ xs: 1, sm: 3 }}
+          sx={{ mt: { xs: 2, md: 5 }, pt: { md: 3 }, borderTop: { md: 1 }, borderColor: { md: 'divider' }, justifyContent: 'space-between', alignItems: { sm: 'center' } }}
+        >
+          <Typography variant="body2" color="text.secondary">
+            © {new Date().getFullYear()} Rassa.lk · {t('footer.rights')}
+          </Typography>
+          <Stack direction="row" spacing={2.5}>
+            <MuiLink component={Link} href="/privacy" variant="body2" color="text.secondary" underline="hover">{t('legal.privacy')}</MuiLink>
+            <MuiLink component={Link} href="/terms" variant="body2" color="text.secondary" underline="hover">{t('legal.terms')}</MuiLink>
+          </Stack>
+        </Stack>
       </Container>
     </Box>
   );

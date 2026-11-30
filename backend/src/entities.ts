@@ -27,6 +27,9 @@ export class User {
   @Column({ default: true }) isActive!: boolean;
   /** Sessions (JWTs) issued before this time are rejected - set when the password changes. */
   @Column({ type: 'timestamptz', nullable: true }) passwordChangedAt!: Date | null;
+  /** Proof of consent: when this user accepted the Terms of Use and Privacy Policy, and which version. */
+  @Column({ type: 'timestamptz', nullable: true }) termsAcceptedAt!: Date | null;
+  @Column({ type: 'varchar', length: 20, nullable: true }) termsVersion!: string | null;
   @CreateDateColumn({ type: 'timestamptz' }) createdAt!: Date;
   @UpdateDateColumn({ type: 'timestamptz' }) updatedAt!: Date;
 

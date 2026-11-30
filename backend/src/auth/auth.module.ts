@@ -5,7 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Throttle } from '@nestjs/throttler';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
-import { IsEmail, IsEnum, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { Equals, IsEmail, IsEnum, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { IsNull, MoreThan } from 'typeorm';
 import { createHash, randomBytes } from 'crypto';
 import { Lang, PasswordReset, Role, User } from '../entities';
@@ -13,7 +13,7 @@ import { passwordProblem } from '../common/password';
 import { NotificationsService } from '../alerts/notifications.service';
 import { passwordChangedEmail, passwordResetEmail, welcomeEmail } from '../emails/templates';
 import { AuthGuard, AuthUser, CurrentUser, OptionalAuthGuard } from './auth.guard';
-import { normaliseLkPhone, slugify } from '../common/constants';
+import { TERMS_VERSION, normaliseLkPhone, slugify } from '../common/constants';
 
 class RegisterDto {
   @IsString() @MinLength(2) @MaxLength(80) name!: string;
@@ -23,6 +23,7 @@ class RegisterDto {
   @IsIn(['SEEKER', 'EMPLOYER']) role!: 'SEEKER' | 'EMPLOYER';
   @IsOptional() @IsString() @MaxLength(120) companyName?: string;
   @IsOptional() @IsEnum(Lang) language?: Lang;
+  @Equals(true, { message: 'You must accept the Terms of Use and Privacy Policy' }) acceptTerms!: boolean;
 }
 
 class LoginDto {
@@ -140,6 +141,7 @@ export class AuthService {
     const user = await this.users.manager.transaction(async (tx) => {
       const u = await tx.save(User, {
         email, phone, passwordHash, name: dto.name.trim(), role: dto.role as Role, language: dto.language ?? Lang.EN,
+        termsAcceptedAt: new Date(), termsVersion: TERMS_VERSION,
       });
       if (dto.role === 'SEEKER') {
         await tx.insert('seeker_profiles', { userId: u.id });

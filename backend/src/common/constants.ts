@@ -9,6 +9,12 @@ export const DISTRICTS = [
 
 export const JOB_DEFAULT_DAYS = 30;
 
+/**
+ * Version of the Terms of Use + Privacy Policy that new sign-ups accept (stored on each user).
+ * Keep in step with LEGAL.version in frontend/src/lib/legal.ts.
+ */
+export const TERMS_VERSION = '2026-12-01';
+
 /** Normalise a Sri Lankan mobile number to 94XXXXXXXXX (format used by SMS/WhatsApp APIs). */
 export function normaliseLkPhone(phone?: string | null): string | null {
   if (!phone) return null;
