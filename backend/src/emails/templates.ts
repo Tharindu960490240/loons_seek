@@ -4,7 +4,7 @@
  */
 import { Lang } from '../entities';
 import { ICON_PNG } from './icon-data';
-import { C, button, details, esc, h1, iconLine, jobCard, layout, panel, p, spacer, toText, type EmailJob } from './layout';
+import { C, button, details, esc, h1, icon, iconLine, jobCard, layout, panel, p, spacer, toText, type EmailJob } from './layout';
 import { S, common } from './strings';
 
 export interface Email {
@@ -245,16 +245,22 @@ export function jobApprovedEmail(o: { lang: Lang; site: string; name: string; jo
   return finish(lang, tr(lang, 'approved.subject', { title: job.title }, true), { lang, siteUrl: site, preheader: tr(lang, 'approved.pre', { title: job.title }, true), icon: 'rocket', accent: C.green, body, manageUrl: `${site}/employer`, manageLabel: common[lang].account });
 }
 
-export function jobRejectedEmail(o: { lang: Lang; site: string; name: string; job: EmailJob; reason?: string | null }): Email {
+/** "Needs changes" for a job that was never live, or "taken down" for one that was (takenDown). */
+export function jobRejectedEmail(o: { lang: Lang; site: string; name: string; job: EmailJob; reason?: string | null; takenDown?: boolean }): Email {
   const { lang, site, job } = o;
+  const k = o.takenDown ? 'takendown' : 'rejected';
   const body =
-    h1(tr(lang, 'rejected.title')) +
+    h1(tr(lang, `${k}.title`)) +
     p(common[lang].hi(esc(o.name.split(' ')[0]))) +
-    p(tr(lang, 'rejected.body', { title: job.title })) +
-    (o.reason ? panel(details([[tr(lang, 'rejected.reason'), esc(o.reason)]]), C.amber, '#FFFBEB') : '') +
+    p(tr(lang, `${k}.body`, { title: job.title })) +
+    (o.takenDown ? p(tr(lang, 'takendown.after')) : '') +
+    (o.reason ? panel(details([[tr(lang, 'rejected.reason'), esc(o.reason)]]), o.takenDown ? C.red : C.amber, o.takenDown ? '#FFF1F2' : '#FFFBEB') : '') +
     button(tr(lang, 'rejected.cta', {}, true), `${site}/employer/jobs/${job.id}/edit`) +
     signoff(lang);
-  return finish(lang, tr(lang, 'rejected.subject', { title: job.title }, true), { lang, siteUrl: site, preheader: tr(lang, 'rejected.pre', { title: job.title }, true), icon: 'edit', accent: C.amber, body, manageUrl: `${site}/employer`, manageLabel: common[lang].account });
+  return finish(lang, tr(lang, `${k}.subject`, { title: job.title }, true), {
+    lang, siteUrl: site, preheader: tr(lang, `${k}.pre`, { title: job.title }, true), icon: o.takenDown ? 'warning' : 'edit', accent: o.takenDown ? C.red : C.amber, body,
+    manageUrl: `${site}/employer`, manageLabel: common[lang].account,
+  });
 }
 
 export function receiptEmail(o: { lang: Lang; site: string; name: string; jobTitle: string; orderId: string; amount: number; currency: string; days: number; paidAt: Date; featuredUntil: Date; ref?: string | null }): Email {
@@ -289,4 +295,104 @@ export function toEmailJob(job: { id: string; title: string; district: string; c
     : null;
   const TYPES: Record<string, string> = { FULL_TIME: 'Full time', PART_TIME: 'Part time', CONTRACT: 'Contract', INTERNSHIP: 'Internship', TEMPORARY: 'Temporary' };
   return { id: job.id, title: job.title, company: job.company?.name ?? '', district: job.district, city: job.city, salary, type: job.type ? TYPES[job.type] : undefined, featured: job.featured };
+}
+
+// ---------------------------------------------------------------- Admins
+
+export type PendingReason = 'new' | 'edited' | 'reopened';
+
+/** Sent to admins as soon as a job from an unverified company needs approval. */
+export function adminPendingJobEmail(o: {
+  lang: Lang; site: string; name: string; job: EmailJob; reason: PendingReason;
+  postedBy: { name: string; email: string }; category?: string | null; queue: number;
+}): Email {
+  const { lang, site, job } = o;
+  const rows: [string, string][] = [
+    [tr(lang, 'pending.postedBy'), `${esc(o.postedBy.name)}<br><a href="mailto:${esc(o.postedBy.email)}" style="color:${C.blue};font-weight:500;">${esc(o.postedBy.email)}</a>`],
+    [tr(lang, 'pending.company'), `${esc(job.company)} <span style="display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:700;">${tr(lang, 'pending.unverified')}</span>`],
+  ];
+  if (o.category) rows.push([tr(lang, 'pending.category'), esc(o.category)]);
+  rows.push([tr(lang, 'pending.queue'), tr(lang, 'pending.queueValue', { n: o.queue })]);
+  const body =
+    h1(tr(lang, 'pending.title')) +
+    p(common[lang].hi(esc(o.name.split(' ')[0]))) +
+    p(tr(lang, `pending.${o.reason}`, { company: job.company })) +
+    jobCard(job, `${site}/jobs/${job.id}`, common[lang].featured) +
+    panel(details(rows), C.amber, '#FFFBEB') +
+    button(tr(lang, 'pending.cta', {}, true), `${site}/admin`) +
+    spacer(4) +
+    iconLine('bulb', tr(lang, 'pending.tip'));
+  return finish(lang, tr(lang, 'pending.subject', { title: job.title, company: job.company }, true), {
+    lang, siteUrl: site, preheader: tr(lang, 'pending.pre', { company: job.company }, true), icon: 'hourglass', accent: C.amber, body,
+    footerNote: tr(lang, 'admin.footer'), manageUrl: `${site}/admin`, manageLabel: tr(lang, 'admin.manage'),
+  });
+}
+
+export interface DailyReport {
+  seekers: number; employers: number; jobs: number; applications: number;
+  approved: number; rejected: number; payments: number; revenue: number;
+  pending: number; oldestPendingHours: number | null;
+  failedPayments: number; liveJobs: number; expiringSoon: number; unverifiedCompanies: number;
+}
+
+/** 4-column grid of big numbers with labels (collapses neatly on phones because cells are fixed 25%). */
+function statGrid(cells: { value: string; label: string; highlight?: boolean }[]) {
+  const rows: string[] = [];
+  for (let i = 0; i < cells.length; i += 4) {
+    rows.push(`<tr>${cells
+      .slice(i, i + 4)
+      .map(
+        (c) => `<td width="25%" align="center" valign="top" class="dm-panel" style="width:25%;padding:16px 6px 14px;border:1px solid ${C.line};background:${c.highlight ? '#EFF6FF' : C.soft};">
+          <div class="dm-text" style="font-family:Arial,sans-serif;font-size:26px;line-height:32px;font-weight:800;color:${c.highlight ? C.blueDark : C.ink};">${c.value}</div>
+          <div style="font-family:-apple-system,'Segoe UI',Roboto,'Noto Sans Sinhala','Noto Sans Tamil',Arial,sans-serif;font-size:12px;line-height:16px;color:${C.slate};margin-top:4px;">${c.label}</div>
+        </td>`,
+      )
+      .join('')}</tr>`);
+  }
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:4px 0 22px;border-radius:12px;">${rows.join('')}</table>`;
+}
+
+/** Morning summary of the last 24 hours, plus anything that needs an admin's attention. */
+export function adminDailyReportEmail(o: { lang: Lang; site: string; name: string; date: Date; r: DailyReport }): Email {
+  const { lang, site, r } = o;
+  const n = (v: number) => v.toLocaleString('en-LK');
+  const activity = r.seekers + r.employers + r.jobs + r.applications + r.approved + r.rejected + r.payments;
+  const quiet = activity === 0;
+  const dateLabel = fmtShort(o.date, lang);
+
+  const queue =
+    r.pending > 0
+      ? panel(
+          `<div class="dm-text" style="font-family:Arial,sans-serif;font-size:16px;line-height:22px;font-weight:700;color:${C.ink};margin-bottom:4px;">${icon('hourglass', 18, 'margin-right:6px;')}${r.pending === 1 ? tr(lang, 'report.queueTitle1') : tr(lang, 'report.queueTitle', { n: r.pending })}</div>` +
+            p(r.oldestPendingHours && r.oldestPendingHours >= 1 ? tr(lang, 'report.queueOldest', { h: r.oldestPendingHours }) : tr(lang, 'report.queueOldestNew'), 'margin:0;font-size:14px;line-height:22px;'),
+          C.amber,
+          '#FFFBEB',
+        )
+      : iconLine('check', tr(lang, 'report.queueEmpty'), 'font-size:15px;');
+
+  const payments = r.failedPayments > 0 ? iconLine('warning', r.failedPayments === 1 ? tr(lang, 'report.failed1') : tr(lang, 'report.failed', { n: r.failedPayments }), 'font-size:15px;') : iconLine('check', tr(lang, 'report.allGood'), 'font-size:15px;');
+
+  const body =
+    h1(quiet ? tr(lang, 'report.titleQuiet') : tr(lang, 'report.titleBusy')) +
+    p(`${tr(lang, 'report.sub')} <span style="color:${C.muted};">${esc(dateLabel)}</span>`) +
+    statGrid([
+      { value: n(r.seekers), label: tr(lang, 'report.seekers') },
+      { value: n(r.employers), label: tr(lang, 'report.employers') },
+      { value: n(r.jobs), label: tr(lang, 'report.jobs') },
+      { value: n(r.applications), label: tr(lang, 'report.apps') },
+      { value: n(r.approved), label: tr(lang, 'report.approved') },
+      { value: n(r.rejected), label: tr(lang, 'report.rejected') },
+      { value: n(r.payments), label: tr(lang, 'report.payments') },
+      { value: n(Math.round(r.revenue)), label: tr(lang, 'report.revenue'), highlight: r.revenue > 0 },
+    ]) +
+    queue +
+    payments +
+    p(tr(lang, 'report.health', { live: n(r.liveJobs), expiring: n(r.expiringSoon), unverified: n(r.unverifiedCompanies) }), `font-size:14px;line-height:22px;color:${C.muted};`) +
+    button(r.pending > 0 ? tr(lang, 'report.ctaQueue', {}, true) : tr(lang, 'report.cta', {}, true), `${site}/admin`);
+
+  const subject = r.pending > 0 ? tr(lang, 'report.subjectQueue', { date: dateLabel, n: r.pending }, true) : tr(lang, 'report.subject', { date: dateLabel }, true);
+  return finish(lang, subject, {
+    lang, siteUrl: site, preheader: tr(lang, 'report.pre', { seekers: r.seekers, jobs: r.jobs, apps: r.applications }, true), icon: 'insights', body,
+    footerNote: tr(lang, 'report.footer'), manageUrl: `${site}/admin`, manageLabel: tr(lang, 'admin.manage'),
+  });
 }

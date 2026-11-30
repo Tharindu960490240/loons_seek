@@ -105,6 +105,8 @@ export class Job {
   @Column({ type: 'timestamptz', nullable: true }) featuredUntil!: Date | null;
   @Column({ default: 0 }) views!: number;
   @Column({ type: 'timestamptz' }) expiresAt!: Date;
+  /** When an admin last approved or rejected this job (used by the daily report). */
+  @Column({ type: 'timestamptz', nullable: true }) reviewedAt!: Date | null;
   @CreateDateColumn({ type: 'timestamptz' }) createdAt!: Date;
   @UpdateDateColumn({ type: 'timestamptz' }) updatedAt!: Date;
   @OneToMany(() => Application, (a) => a.job) applications?: Relation<Application[]>;

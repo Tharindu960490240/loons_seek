@@ -26,6 +26,7 @@ If you started on Railway, delete that Railway project so it stops trying to bui
 3. Open **Environment Variables** and add:
    - `JWT_SECRET` — a long random string (e.g. run `openssl rand -hex 32`)
    - `CRON_SECRET` — another long random string (Vercel sends it when it runs the scheduled job)
+   - `ADMIN_EMAILS` (optional) — extra inboxes for admin emails, comma-separated, e.g. `ops@rassa.lk`. Every admin account already gets them. Admins are emailed when a job needs approval, plus a daily report at 8:00 AM Sri Lanka time. Turn them off with `ADMIN_PENDING_EMAILS=false` / `ADMIN_DAILY_REPORT=false`.
 4. Click **Deploy**. The first deploy may show errors because there's no database yet. That's expected.
 5. Copy the project URL, e.g. `https://rassa-api.vercel.app`.
 

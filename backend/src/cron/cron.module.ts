@@ -2,6 +2,7 @@ import { Controller, Get, Headers, Module, UnauthorizedException } from '@nestjs
 import { SkipThrottle } from '@nestjs/throttler';
 import { timingSafeEqual } from 'crypto';
 import { AlertsModule, AlertsService, digestMode } from '../alerts/alerts.module';
+import { AdminReportsModule, AdminReportsService } from '../admin/admin-reports.service';
 
 /**
  * Scheduled work for serverless hosting (Vercel Cron). Vercel calls these URLs on the
@@ -11,7 +12,7 @@ import { AlertsModule, AlertsService, digestMode } from '../alerts/alerts.module
 @SkipThrottle()
 @Controller('cron')
 export class CronController {
-  constructor(private alerts: AlertsService) {}
+  constructor(private alerts: AlertsService, private reports: AdminReportsService) {}
 
   private check(auth?: string) {
     const secret = process.env.CRON_SECRET;
@@ -28,9 +29,12 @@ export class CronController {
     this.check(auth);
     await this.alerts.expireFeatured();
     const sent = digestMode() === 'scheduled' ? await this.alerts.digestTick() : await this.alerts.sendDailyDigest();
-    return { ok: true, mode: digestMode(), digestsSent: sent };
+    // Vercel runs this once a day at 8:00 AM Sri Lanka time (vercel.json), which is when admins get their report.
+    // Always-on servers send it from AdminReportsService's own schedule instead, so skip it there to avoid doubles.
+    const adminReportsSent = process.env.VERCEL ? await this.reports.sendDailyReport() : 0;
+    return { ok: true, mode: digestMode(), digestsSent: sent, adminReportsSent };
   }
 }
 
-@Module({ imports: [AlertsModule], controllers: [CronController] })
+@Module({ imports: [AlertsModule, AdminReportsModule], controllers: [CronController] })
 export class CronModule {}

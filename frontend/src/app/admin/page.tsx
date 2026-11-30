@@ -13,6 +13,7 @@ import HourglassEmpty from '@mui/icons-material/HourglassEmpty';
 import AssignmentOutlined from '@mui/icons-material/AssignmentOutlined';
 import PaymentsOutlined from '@mui/icons-material/PaymentsOutlined';
 import Verified from '@mui/icons-material/Verified';
+import ForwardToInbox from '@mui/icons-material/ForwardToInboxOutlined';
 import { api, type Job } from '@/lib/api';
 import { useRequireRole } from '@/lib/auth';
 import { CompanyAvatar, EmptyState, PageTitle, StatCard } from '@/components/ui';
@@ -24,8 +25,9 @@ type Stats = { users: number; employers: number; jobs: number; pending: number; 
 type JobFilter = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CLOSED' | 'ALL';
 type JobPage = { items: Job[]; total: number; page: number; pageSize: number; counts: Record<JobFilter, number> };
 const FILTERS: JobFilter[] = ['PENDING', 'APPROVED', 'REJECTED', 'CLOSED', 'ALL'];
-const FILTER_COLORS: Record<JobFilter, 'warning' | 'success' | 'error' | 'default' | 'primary'> = {
-  PENDING: 'success', APPROVED: 'success', REJECTED: 'error', CLOSED: 'default', ALL: 'primary',
+/** Solid fills dark enough for white text in both light and dark mode (MUI's dark-mode palette is too pale). */
+const FILTER_FILL: Record<JobFilter, string> = {
+  PENDING: '#D97706', APPROVED: '#059669', REJECTED: '#E11D48', CLOSED: '#475569', ALL: '#2563EB',
 };
 const PAGE_SIZE = 10;
 
@@ -101,6 +103,18 @@ export default function AdminPage() {
     }
   };
 
+  const sendReport = async () => {
+    setBusy('report');
+    try {
+      await api('/admin/report/send', { method: 'POST' });
+      toast(t('admin.reportSent'), 'success');
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const verify = async (c: AdminCompany) => {
     const next = !c.verified;
     setBusy(`verify:${c.id}`);
@@ -119,7 +133,14 @@ export default function AdminPage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
-      <PageTitle title={t('nav.admin')} />
+      <PageTitle
+        title={t('nav.admin')}
+        action={
+          <Button variant="outlined" startIcon={<ForwardToInbox />} loading={busy === 'report'} disabled={!!busy && busy !== 'report'} onClick={sendReport} sx={{ alignSelf: { xs: 'flex-start', sm: 'auto' } }}>
+            {t('admin.reportBtn')}
+          </Button>
+        }
+      />
       <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid size={{ xs: 6, md: 2 }}><StatCard label={t('stats.seekers')} value={stats?.users ?? '–'} icon={<PeopleOutline />} /></Grid>
         <Grid size={{ xs: 6, md: 2 }}><StatCard label={t('stats.companies')} value={stats?.employers ?? '–'} icon={<ApartmentOutlined />} /></Grid>
@@ -146,10 +167,17 @@ export default function AdminPage() {
                     key={f}
                     clickable
                     onClick={() => { setFilter(f); setPage(1); }}
-                    color={on ? FILTER_COLORS[f] : 'default'}
                     variant={on ? 'filled' : 'outlined'}
+                    aria-pressed={on}
                     label={`${t(`admin.filter.${f}`)} ${jobs ? `· ${jobs.counts[f]}` : ''}`}
-                    sx={{ fontWeight: 600, flexShrink: 0 }}
+                    sx={{
+                      fontWeight: 600,
+                      flexShrink: 0,
+                      // Selected: white text on a solid colour. Not selected: normal text colour (black in light mode).
+                      ...(on
+                        ? { bgcolor: FILTER_FILL[f], color: '#fff', borderColor: FILTER_FILL[f], '&:hover, &.Mui-focusVisible': { bgcolor: FILTER_FILL[f], filter: 'brightness(1.08)' } }
+                        : { color: 'text.primary' }),
+                    }}
                   />
                 );
               })}
@@ -186,7 +214,7 @@ export default function AdminPage() {
                 <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5, mb: 0.5 }}>
-                      <Chip size="small" label={t(`admin.filter.${j.status}`)} color={FILTER_COLORS[j.status]} variant={j.status === 'CLOSED' ? 'outlined' : 'filled'} sx={{ fontWeight: 600 }} />
+                      <Chip size="small" label={t(`admin.filter.${j.status}`)} sx={{ fontWeight: 600, bgcolor: FILTER_FILL[j.status], color: '#fff' }} />
                       <Typography variant="caption" color="text.secondary">
                         {t('admin.posted', { date: new Date(j.createdAt).toLocaleDateString(({ EN: 'en-GB', SI: 'si-LK', TA: 'ta-LK' } as const)[lang], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Colombo' }) })}
                       </Typography>

@@ -38,7 +38,11 @@ const build = (lang: Lang): Record<string, T.Email> => ({
   '12-not-selected': T.statusEmail({ lang, site, name: 'Nimal Perera', status: 'REJECTED', job: jobs[1] }),
   '13-job-approved': T.jobApprovedEmail({ lang, site, name: 'Dilani Fernando', job: jobs[1], days: 30 }),
   '14-job-needs-changes': T.jobRejectedEmail({ lang, site, name: 'Dilani Fernando', job: jobs[1], reason: 'Please add a salary range and remove the personal phone number from the description.' }),
+  '14b-job-taken-down': T.jobRejectedEmail({ lang, site, name: 'Dilani Fernando', job: jobs[1], reason: 'Several applicants reported being asked to pay a registration fee. Charging candidates is not allowed.', takenDown: true }),
   '15-payment-receipt': T.receiptEmail({ lang, site, name: 'Dilani Fernando', jobTitle: jobs[0].title, orderId: 'RL1796001234A1B2', amount: 2500, currency: 'LKR', days: 30, paidAt: new Date('2026-11-30T03:20:00Z'), featuredUntil: new Date('2026-12-30T03:20:00Z'), ref: '320025123456' }),
+  '16-admin-job-pending': T.adminPendingJobEmail({ lang, site, name: 'Sanduni Admin', job: { ...jobs[3], featured: false }, reason: 'new', postedBy: { name: 'Kasun Jayasuriya', email: 'kasun@lankabay.lk' }, category: 'Hospitality & Tourism', queue: 3 }),
+  '17-admin-daily-report': T.adminDailyReportEmail({ lang, site, name: 'Sanduni Admin', date: new Date('2026-12-01T02:30:00Z'), r: { seekers: 42, employers: 6, jobs: 18, applications: 137, approved: 11, rejected: 2, payments: 3, revenue: 7500, pending: 4, oldestPendingHours: 30, failedPayments: 1, liveJobs: 214, expiringSoon: 9, unverifiedCompanies: 5 } }),
+  '18-admin-daily-quiet': T.adminDailyReportEmail({ lang, site, name: 'Sanduni Admin', date: new Date('2026-12-01T02:30:00Z'), r: { seekers: 0, employers: 0, jobs: 0, applications: 0, approved: 0, rejected: 0, payments: 0, revenue: 0, pending: 0, oldestPendingHours: null, failedPayments: 0, liveJobs: 14, expiringSoon: 0, unverifiedCompanies: 0 } }),
 });
 
 const rows: string[] = [];

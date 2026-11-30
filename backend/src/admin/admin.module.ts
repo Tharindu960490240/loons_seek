@@ -3,11 +3,12 @@ import { DataSource } from 'typeorm';
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { Application, Company, Job, JobStatus, Payment, PaymentStatus, Role, User } from '../entities';
-import { AuthGuard, Roles } from '../auth/auth.guard';
+import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth/auth.guard';
 import { AlertsModule, AlertsService } from '../alerts/alerts.module';
 import { NotificationsService } from '../alerts/notifications.service';
 import { ConfigService } from '@nestjs/config';
 import { jobApprovedEmail, jobRejectedEmail, toEmailJob } from '../emails/templates';
+import { AdminReportsModule, AdminReportsService } from './admin-reports.service';
 
 class RejectDto {
   /** Required: the employer is emailed this so they know what to fix. */
@@ -31,17 +32,17 @@ class ListDto {
 @Roles(Role.ADMIN)
 @Controller('admin')
 export class AdminController {
-  constructor(private db: DataSource, private alerts: AlertsService, private notify: NotificationsService, private config: ConfigService) {}
+  constructor(private db: DataSource, private alerts: AlertsService, private notify: NotificationsService, private config: ConfigService, private reports: AdminReportsService) {}
 
   /** Tell the employer their job was approved or needs changes. */
-  private async emailEmployer(jobId: string, approved: boolean) {
+  private async emailEmployer(jobId: string, approved: boolean, takenDown = false) {
     const job = await this.jobs.findOne({ where: { id: jobId }, relations: { company: { owner: true } } });
     const owner = job?.company?.owner;
     if (!job || !owner) return;
     const site = this.config.get<string>('FRONTEND_URL', 'http://localhost:3000');
     const email = approved
       ? jobApprovedEmail({ lang: owner.language, site, name: owner.name, job: toEmailJob(job), days: Number(this.config.get('FEATURED_JOB_DAYS', 30)) })
-      : jobRejectedEmail({ lang: owner.language, site, name: owner.name, job: toEmailJob(job), reason: job.rejectReason });
+      : jobRejectedEmail({ lang: owner.language, site, name: owner.name, job: toEmailJob(job), reason: job.rejectReason, takenDown });
     await this.notify.send(owner.email, email);
   }
 
@@ -99,7 +100,7 @@ export class AdminController {
 
   @Post('jobs/:id/approve')
   async approve(@Param('id', ParseUUIDPipe) id: string) {
-    await this.jobs.update(id, { status: JobStatus.APPROVED, rejectReason: null });
+    await this.jobs.update(id, { status: JobStatus.APPROVED, rejectReason: null, reviewedAt: new Date() });
     // Send instant job alerts in the background
     this.alerts.onJobApproved(id).catch(() => undefined);
     this.emailEmployer(id, true).catch(() => undefined);
@@ -108,8 +109,11 @@ export class AdminController {
 
   @Post('jobs/:id/reject')
   async reject(@Param('id', ParseUUIDPipe) id: string, @Body() dto: RejectDto) {
-    await this.jobs.update(id, { status: JobStatus.REJECTED, rejectReason: dto.reason });
-    this.emailEmployer(id, false).catch(() => undefined);
+    const before = await this.jobs.findOne({ where: { id }, select: { id: true, status: true } });
+    if (!before) throw new NotFoundException('Job not found');
+    await this.jobs.update(id, { status: JobStatus.REJECTED, rejectReason: dto.reason, reviewedAt: new Date() });
+    // A job that was already live gets a "taken down" email rather than "needs changes"
+    this.emailEmployer(id, false, before.status === JobStatus.APPROVED).catch(() => undefined);
     return this.jobs.findOneBy({ id });
   }
 
@@ -134,6 +138,18 @@ export class AdminController {
     return { ...c, verified: !c.verified };
   }
 
+  /** Today's numbers, for a quick look without waiting for the email. */
+  @Get('report')
+  report() {
+    return this.reports.buildReport();
+  }
+
+  /** Email the daily report to yourself now (to check it looks right). */
+  @Post('report/send')
+  async sendReport(@CurrentUser() u: AuthUser) {
+    return { sent: await this.reports.sendDailyReport({ force: true, only: u.email }) };
+  }
+
   /** Manually trigger the daily alert digest (handy for testing). */
   @Post('alerts/run-digest')
   async runDigest() {
@@ -141,5 +157,5 @@ export class AdminController {
   }
 }
 
-@Module({ imports: [AlertsModule], controllers: [AdminController] })
+@Module({ imports: [AlertsModule, AdminReportsModule], controllers: [AdminController] })
 export class AdminModule {}

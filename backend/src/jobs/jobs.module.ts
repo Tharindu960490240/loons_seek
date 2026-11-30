@@ -10,6 +10,7 @@ import { Application, Company, Job, JobStatus, JobType, Role, SavedJob, WorkMode
 import { AuthGuard, AuthUser, CurrentUser, OptionalAuthGuard, Roles } from '../auth/auth.guard';
 import { DISTRICTS, JOB_DEFAULT_DAYS } from '../common/constants';
 import { AlertsModule, AlertsService } from '../alerts/alerts.module';
+import { AdminReportsModule, AdminReportsService } from '../admin/admin-reports.service';
 
 export class JobDto {
   @IsString() @MinLength(3) @MaxLength(120) title!: string;
@@ -64,6 +65,7 @@ export class JobsService {
     @InjectRepository(Application) private applications: Repository<Application>,
     @InjectRepository(SavedJob) private savedJobs: Repository<SavedJob>,
     private alerts: AlertsService,
+    private reports: AdminReportsService,
   ) {}
 
   private present(job: Job, opts: { full?: boolean; owner?: boolean } = {}) {
@@ -168,6 +170,7 @@ export class JobsService {
       expiresAt: resolveExpiry({ daysOpen, closingDate }, JOB_DEFAULT_DAYS)!,
     });
     if (job.status === JobStatus.APPROVED) this.alerts.onJobApproved(job.id).catch(() => undefined);
+    else await this.reports.jobNeedsReview(job.id, 'new');
     return job;
   }
 
@@ -188,12 +191,15 @@ export class JobsService {
       // Edits from unverified companies go back for review
       ...(company.verified || job.status === JobStatus.CLOSED ? {} : { status: JobStatus.PENDING }),
     });
+    // Tell admins only when it newly enters the queue (repeat edits while pending don't re-email)
+    if (!company.verified && job.status !== JobStatus.CLOSED && job.status !== JobStatus.PENDING) await this.reports.jobNeedsReview(id, 'edited');
     return this.jobs.findOneBy({ id });
   }
 
   async setClosed(userId: string, id: string, closed: boolean) {
-    const { company } = await this.ownedJob(userId, id);
+    const { company, job } = await this.ownedJob(userId, id);
     await this.jobs.update(id, { status: closed ? JobStatus.CLOSED : company.verified ? JobStatus.APPROVED : JobStatus.PENDING });
+    if (!closed && !company.verified && job.status !== JobStatus.PENDING) await this.reports.jobNeedsReview(id, 'reopened');
     return this.jobs.findOneBy({ id });
   }
 
@@ -316,5 +322,5 @@ export class JobsController {
   }
 }
 
-@Module({ imports: [AlertsModule], controllers: [JobsController], providers: [JobsService] })
+@Module({ imports: [AlertsModule, AdminReportsModule], controllers: [JobsController], providers: [JobsService] })
 export class JobsModule {}
