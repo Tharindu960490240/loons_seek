@@ -20,7 +20,7 @@ export default function CompaniesPage() {
     <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
       <PageTitle title={t('home.companies')} />
       <Grid container spacing={2}>
-        {!rows && [0, 1, 2, 3, 4, 5].map((i) => <Grid key={i} size={{ xs: 12, sm: 6, md: 4 }}><Skeleton variant="rounded" height={96} sx={{ borderRadius: 4 }} /></Grid>)}
+        {!rows && [0, 1, 2, 3, 4, 5].map((i) => <Grid key={i} size={{ xs: 12, sm: 6, md: 4 }}><Skeleton variant="rounded" height={96} sx={{ borderRadius: '16px' }} /></Grid>)}
         {rows?.map((c) => (
           <Grid key={c.id} size={{ xs: 12, sm: 6, md: 4 }}>
             <Card sx={{ '&:hover': { borderColor: 'primary.main' } }}>

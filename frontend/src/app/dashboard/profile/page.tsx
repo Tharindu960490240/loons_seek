@@ -108,7 +108,7 @@ export default function ProfilePage() {
         <Paper variant="outlined" sx={{ p: 3 }}>
           <Typography variant="h6" gutterBottom>{t('profile.cv')}</Typography>
           {p.cvName ? (
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', p: 1.5, borderRadius: 3, bgcolor: 'action.hover', mb: 2 }}>
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', p: 1.5, borderRadius: '12px', bgcolor: 'action.hover', mb: 2 }}>
               <Description color="primary" />
               <Typography sx={{ flex: 1 }} noWrap>{p.cvName}</Typography>
               <Button size="small" startIcon={<Download />} onClick={() => downloadFile('/profile/cv', p.cvName ?? 'cv')}>CV</Button>

@@ -264,7 +264,7 @@ function ApplyDialog({ job, onClose, onDone }: { job: Job; onClose: () => void; 
             </RadioGroup>
           )}
           {source === 'upload' && (
-            <Button component="label" variant="outlined" startIcon={<UploadFile />} sx={{ py: 2, borderStyle: 'dashed', borderRadius: 3 }}>
+            <Button component="label" variant="outlined" startIcon={<UploadFile />} sx={{ py: 2, borderStyle: 'dashed', borderRadius: '12px' }}>
               {file ? file.name : t('apply.uploadCv')}
               <input hidden type="file" accept=".pdf,.doc,.docx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             </Button>

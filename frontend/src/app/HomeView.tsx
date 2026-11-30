@@ -88,7 +88,7 @@ export default function HomeView({ stats, categories, jobs, companies }: {
             <Grid key={c.id} size={{ xs: 6, sm: 4, md: 3 }}>
               <Card sx={{ height: '100%', '&:hover': { borderColor: 'primary.main', transform: 'translateY(-2px)' } }}>
                 <CardActionArea component={Link} href={`/jobs?category=${c.slug}`} sx={{ p: 2.5, height: '100%' }}>
-                  <Box sx={{ width: 44, height: 44, borderRadius: 3, display: 'grid', placeItems: 'center', bgcolor: 'rgba(37,99,235,.08)', color: 'primary.main', mb: 1.5 }}>
+                  <Box sx={{ width: 44, height: 44, borderRadius: '12px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(37,99,235,.08)', color: 'primary.main', mb: 1.5 }}>
                     <CategoryIcon name={c.icon} />
                   </Box>
                   <Typography fontWeight={700} sx={{ lineHeight: 1.3 }}>{catName(c)}</Typography>

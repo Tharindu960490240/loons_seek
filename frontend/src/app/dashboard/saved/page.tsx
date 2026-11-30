@@ -12,7 +12,7 @@ export default function SavedPage() {
   useEffect(() => {
     api<Job[]>('/jobs/saved/list').then(setJobs).catch(() => setJobs([]));
   }, []);
-  if (!jobs) return <Skeleton variant="rounded" height={160} sx={{ borderRadius: 4 }} />;
+  if (!jobs) return <Skeleton variant="rounded" height={160} sx={{ borderRadius: '16px' }} />;
   if (!jobs.length) return <EmptyState title={t('dash.empty')} action={{ href: '/jobs', label: t('dash.findJobs') }} />;
   return (
     <Grid container spacing={2}>

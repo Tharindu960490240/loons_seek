@@ -63,7 +63,7 @@ export default function InstallPrompt() {
         sx={{
           display: { md: 'none' }, position: 'fixed', zIndex: 1200, left: 12, right: 12,
           bottom: `calc(${BOTTOM_NAV_HEIGHT + 12}px + env(safe-area-inset-bottom))`,
-          p: 2, borderRadius: 4, border: 1, borderColor: 'divider', boxShadow: '0 18px 40px -12px rgba(15,23,42,.35)',
+          p: 2, borderRadius: '16px', border: 1, borderColor: 'divider', boxShadow: '0 18px 40px -12px rgba(15,23,42,.35)',
         }}
       >
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>

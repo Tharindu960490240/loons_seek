@@ -73,9 +73,9 @@ export default function PasswordField({ value, onChange, showStrength, context, 
                 <Box
                   key={i}
                   sx={{
-                    flex: 1, height: 6, borderRadius: 3, bgcolor: 'action.hover', overflow: 'hidden', position: 'relative',
+                    flex: 1, height: 6, borderRadius: '12px', bgcolor: 'action.hover', overflow: 'hidden', position: 'relative',
                     '&::after': {
-                      content: '""', position: 'absolute', inset: 0, borderRadius: 3, bgcolor: color,
+                      content: '""', position: 'absolute', inset: 0, borderRadius: '12px', bgcolor: color,
                       transform: `scaleX(${value && i < Math.max(1, strength.score) ? 1 : 0})`,
                       transformOrigin: 'left', transition: 'transform .3s ease, background-color .3s ease',
                     },

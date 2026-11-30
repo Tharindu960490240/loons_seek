@@ -44,7 +44,7 @@ export default function ChangePasswordCard() {
   return (
     <Paper variant="outlined" component="form" onSubmit={submit} sx={{ p: 3 }}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 0.5 }}>
-        <Box sx={{ width: 40, height: 40, borderRadius: 3, display: 'grid', placeItems: 'center', bgcolor: 'rgba(37,99,235,.08)', color: 'primary.main' }}>
+        <Box sx={{ width: 40, height: 40, borderRadius: '12px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(37,99,235,.08)', color: 'primary.main' }}>
           <LockReset />
         </Box>
         <Typography variant="h6">{t('security.title')}</Typography>

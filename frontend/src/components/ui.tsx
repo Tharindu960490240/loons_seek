@@ -38,7 +38,7 @@ export function CompanyAvatar({ company, size = 48 }: { company?: Pick<CompanyLi
       variant="rounded"
       src={assetUrl(company?.logoUrl)}
       alt={name}
-      sx={{ width: size, height: size, borderRadius: size > 60 ? 4 : 3, bgcolor: colorFor(name), fontWeight: 700, fontSize: size * 0.36 }}
+      sx={{ width: size, height: size, borderRadius: size > 60 ? '16px' : '12px', bgcolor: colorFor(name), color: '#fff', fontWeight: 700, fontSize: size * 0.36 }}
     >
       {initials(name)}
     </Avatar>
@@ -73,7 +73,7 @@ export function EmptyState({ title, text, action }: { title: string; text?: stri
 export function StatCard({ label, value, icon, color = 'primary.main' }: { label: string; value: React.ReactNode; icon: React.ReactNode; color?: string }) {
   return (
     <Paper variant="outlined" sx={{ p: 2.5, display: 'flex', alignItems: 'center', gap: 2 }}>
-      <Box sx={{ width: 48, height: 48, borderRadius: 3, display: 'grid', placeItems: 'center', bgcolor: 'action.hover', color }}>{icon}</Box>
+      <Box sx={{ width: 48, height: 48, borderRadius: '12px', display: 'grid', placeItems: 'center', bgcolor: 'action.hover', color }}>{icon}</Box>
       <Box>
         <Typography variant="h5" fontWeight={800}>{value}</Typography>
         <Typography variant="body2" color="text.secondary">{label}</Typography>
@@ -86,7 +86,7 @@ export function PageTitle({ title, subtitle, action }: { title: string; subtitle
   return (
     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3, alignItems: { sm: 'center' }, justifyContent: 'space-between' }}>
       <Box>
-        <Typography variant="h4" component="h1">{title}</Typography>
+        <Typography variant="h4" component="h1" sx={{ fontSize: { xs: '1.6rem', md: '2.125rem' } }}>{title}</Typography>
         {subtitle && <Typography color="text.secondary" sx={{ mt: 0.5 }}>{subtitle}</Typography>}
       </Box>
       {action}

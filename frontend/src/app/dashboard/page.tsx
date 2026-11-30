@@ -20,7 +20,7 @@ export default function ApplicationsPage() {
     api<App[]>('/applications/mine').then(setApps).catch(() => setApps([]));
   }, []);
 
-  if (!apps) return <Stack spacing={2}>{[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={120} sx={{ borderRadius: 4 }} />)}</Stack>;
+  if (!apps) return <Stack spacing={2}>{[0, 1, 2].map((i) => <Skeleton key={i} variant="rounded" height={120} sx={{ borderRadius: '16px' }} />)}</Stack>;
   if (!apps.length) return <EmptyState title={t('dash.empty')} action={{ href: '/jobs', label: t('dash.findJobs') }} />;
 
   return (

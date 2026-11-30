@@ -7,6 +7,11 @@ import PlaceOutlined from '@mui/icons-material/PlaceOutlined';
 import { DISTRICTS } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
 
+/**
+ * Job search box.
+ * - Desktop: one rounded bar (keywords | district | Search).
+ * - Phone: a card with two clearly separated fields and a full-width button.
+ */
 export default function SearchBar({ initialQ = '', initialDistrict = '', onSearch, elevated = false }: {
   initialQ?: string;
   initialDistrict?: string;
@@ -27,23 +32,45 @@ export default function SearchBar({ initialQ = '', initialDistrict = '', onSearc
     router.push(`/jobs?${p}`);
   };
 
-  const fieldSx = { '& .MuiOutlinedInput-notchedOutline': { border: 'none' }, '& .MuiInputBase-root': { height: 56 } };
+  // Phone: each field gets its own soft background + rounded box so they read as two inputs.
+  // Desktop: fields are borderless and transparent inside the single search bar.
+  const fieldSx = {
+    '& .MuiInputBase-root': {
+      height: { xs: 52, md: 56 },
+      borderRadius: '12px',
+      bgcolor: { xs: 'action.hover', md: 'transparent' },
+      transition: 'background-color .15s ease, box-shadow .15s ease',
+      '&.Mui-focused': { bgcolor: { xs: 'background.paper', md: 'transparent' }, boxShadow: { xs: '0 0 0 2px var(--mui-palette-primary-main)', md: 'none' } },
+    },
+    '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+    '& input::placeholder': { color: 'text.secondary', opacity: 1 },
+  };
 
   return (
     <Paper
       component="form"
       onSubmit={submit}
-      elevation={elevated ? 8 : 0}
-      variant={elevated ? 'elevation' : 'outlined'}
+      role="search"
+      elevation={0}
       sx={{
-        p: 1, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, alignItems: 'stretch', gap: 1,
-        borderRadius: { xs: 4, md: 999 }, boxShadow: elevated ? '0 20px 50px -20px rgba(37,99,235,.35)' : undefined,
+        p: { xs: 1.25, md: 1 },
+        display: 'flex',
+        flexDirection: { xs: 'column', md: 'row' },
+        alignItems: 'stretch',
+        gap: 1,
+        bgcolor: 'background.paper',
+        backgroundImage: 'none', // no dark-mode elevation tint
+        border: 1,
+        borderColor: 'divider',
+        borderRadius: { xs: '20px', md: '999px' },
+        boxShadow: elevated ? '0 18px 40px -18px rgba(15,23,42,.30)' : 'none',
       }}
     >
       <TextField
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={t('search.keywords')}
+        aria-label={t('search.keywords')}
         sx={{ ...fieldSx, flex: 2 }}
         slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon color="primary" /></InputAdornment> } }}
       />
@@ -57,13 +84,20 @@ export default function SearchBar({ initialQ = '', initialDistrict = '', onSearc
           <TextField
             {...params}
             placeholder={t('search.where')}
+            aria-label={t('search.where')}
             sx={fieldSx}
             slotProps={{ input: { ...params.InputProps, startAdornment: <InputAdornment position="start"><PlaceOutlined color="primary" /></InputAdornment> } }}
           />
         )}
       />
       <Box sx={{ display: 'flex' }}>
-        <Button type="submit" variant="contained" size="large" sx={{ px: 4, width: { xs: '100%', md: 'auto' }, minHeight: 52 }}>
+        <Button
+          type="submit"
+          variant="contained"
+          size="large"
+          startIcon={<SearchIcon sx={{ display: { md: 'none' } }} />}
+          sx={{ px: 4, width: { xs: '100%', md: 'auto' }, minHeight: { xs: 50, md: 56 }, borderRadius: { xs: '12px', md: '999px' } }}
+        >
           {t('search.button')}
         </Button>
       </Box>

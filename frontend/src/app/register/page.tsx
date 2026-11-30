@@ -47,20 +47,53 @@ function RegisterForm() {
   return (
     <AuthCard title={t('auth.create')}>
       <Stack component="form" spacing={2} onSubmit={submit}>
-        <ToggleButtonGroup exclusive fullWidth value={role} onChange={(_, v) => v && setRole(v)} color="primary">
-          <ToggleButton value="SEEKER" sx={{ flexDirection: 'column', gap: 0.5, py: 1.5, borderRadius: 3 }}>
+        {/* Two separate cards instead of a joined pill: light 1px border, the chosen one is tinted */}
+        <ToggleButtonGroup
+          exclusive
+          fullWidth
+          value={role}
+          onChange={(_, v) => v && setRole(v)}
+          aria-label={t('auth.create')}
+          sx={{
+            gap: 1.25,
+            '& .MuiToggleButtonGroup-grouped': {
+              flex: 1,
+              flexDirection: 'column',
+              gap: 0.5,
+              py: 1.5,
+              px: 1,
+              m: 0,
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: '12px !important', // override MUI's joined-group corners
+              color: 'text.secondary',
+              textTransform: 'none',
+              lineHeight: 1.3,
+              transition: 'border-color .15s ease, background-color .15s ease',
+              '&:hover': { borderColor: 'primary.light', bgcolor: 'action.hover' },
+              '&.Mui-selected, &.Mui-selected:hover': {
+                color: 'primary.main',
+                borderColor: 'primary.main',
+                bgcolor: 'rgba(37, 99, 235, 0.06)',
+              },
+              '&:not(:first-of-type)': { borderLeft: '1px solid', borderLeftColor: 'divider', ml: 0 },
+              '&.Mui-selected:not(:first-of-type)': { borderLeftColor: 'primary.main' },
+            },
+          }}
+        >
+          <ToggleButton value="SEEKER">
             <PersonSearch />
-            <Typography variant="body2" fontWeight={600}>{t('auth.seeker')}</Typography>
+            <Typography variant="body2" fontWeight={600} color="inherit">{t('auth.seeker')}</Typography>
           </ToggleButton>
-          <ToggleButton value="EMPLOYER" sx={{ flexDirection: 'column', gap: 0.5, py: 1.5, borderRadius: 3 }}>
+          <ToggleButton value="EMPLOYER">
             <Business />
-            <Typography variant="body2" fontWeight={600}>{t('auth.employer')}</Typography>
+            <Typography variant="body2" fontWeight={600} color="inherit">{t('auth.employer')}</Typography>
           </ToggleButton>
         </ToggleButtonGroup>
         <TextField label={t('auth.name')} value={form.name} onChange={set('name')} required autoComplete="name" />
         {role === 'EMPLOYER' && <TextField label={t('auth.company')} value={form.companyName} onChange={set('companyName')} required />}
         <TextField label={t('auth.email')} type="email" value={form.email} onChange={set('email')} required autoComplete="email" />
-        <TextField label={t('auth.phone')} value={form.phone} onChange={set('phone')} placeholder="077 123 4567" type="tel" autoComplete="tel" />
+        <TextField label={t('auth.phone')} value={form.phone} onChange={set('phone')} placeholder="077 123 4567" type="tel" autoComplete="tel" helperText={t('auth.phoneHelp')} />
         <PasswordField
           label={t('auth.password')}
           value={form.password}

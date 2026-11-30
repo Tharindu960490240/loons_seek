@@ -145,7 +145,7 @@ export default function JobsView() {
             </Stack>
 
             <Stack spacing={2}>
-              {!data && [0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rounded" height={170} sx={{ borderRadius: 4 }} />)}
+              {!data && [0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rounded" height={170} sx={{ borderRadius: '16px' }} />)}
               {data?.items.map((j) => <JobCard key={j.id} job={j} />)}
               {data && data.items.length === 0 && (
                 <EmptyState title={t('search.noResults')} text={t('search.noResultsHint')} action={{ href: alertHref, label: t('search.createAlert') }} />

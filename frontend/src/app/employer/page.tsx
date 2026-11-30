@@ -17,6 +17,7 @@ import { EmptyState, StatCard, StatusChip } from '@/components/ui';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/components/Toast';
 import { useMobile } from '@/lib/useMobile';
+import dayjs from 'dayjs';
 import Loader from '@/components/Loader';
 
 type Stats = { active: number; pending: number; applications: number; views: number; company: { verified: boolean } };
@@ -83,7 +84,7 @@ function EmployerHome() {
                 {j.title}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                {catName(j.category)} · {j.district} · {t('job.views', { n: j.views })} · {t('job.closes', { date: new Date(j.expiresAt).toLocaleDateString() })}
+                {catName(j.category)} · {j.district} · {t('job.views', { n: j.views })} · {t('job.closes', { date: dayjs(j.expiresAt).format('D MMM YYYY') })}
               </Typography>
               {j.status === 'REJECTED' && j.rejectReason && <Typography variant="body2" color="error">{j.rejectReason}</Typography>}
             </Box>
@@ -150,7 +151,7 @@ function FeatureDialog({ job, onClose, onPaid }: { job: Job; onClose: () => void
       <DialogContent>
         <Typography fontWeight={600} gutterBottom>{job.title}</Typography>
         <Typography color="text.secondary">{t('emp.featureText', { days: pricing?.days ?? 30 })}</Typography>
-        <Box sx={{ my: 3, p: 2, borderRadius: 3, bgcolor: 'action.hover', textAlign: 'center' }}>
+        <Box sx={{ my: 3, p: 2, borderRadius: '12px', bgcolor: 'action.hover', textAlign: 'center' }}>
           <Typography variant="h4" fontWeight={800} color="primary">Rs. {pricing?.amount.toLocaleString() ?? '…'}</Typography>
           <Typography variant="body2" color="text.secondary">{pricing?.days} days · Visa / Master / eZ Cash / Genie</Typography>
         </Box>

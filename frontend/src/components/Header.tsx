@@ -61,6 +61,13 @@ export default function Header() {
     { href: user?.role === 'EMPLOYER' ? '/employer/jobs/new' : '/register?role=EMPLOYER', label: t('nav.postJob'), icon: <AddCircleOutline /> },
   ];
 
+  // "Post a job" points at /register for guests, so it must not light up on the Register page
+  const isActive = (href: string) => {
+    const path = href.split('?')[0];
+    if (path === '/register') return false;
+    return pathname === path || pathname.startsWith(path + '/');
+  };
+
   const doLogout = () => {
     logout();
     setUserEl(null);
@@ -83,7 +90,7 @@ export default function Header() {
                 component={Link}
                 href={n.href}
                 color="inherit"
-                sx={{ fontWeight: pathname.startsWith(n.href.split('?')[0]) ? 700 : 500, color: pathname.startsWith(n.href.split('?')[0]) ? 'primary.main' : 'text.primary' }}
+                sx={{ fontWeight: isActive(n.href) ? 700 : 500, color: isActive(n.href) ? 'primary.main' : 'text.primary' }}
               >
                 {n.label}
               </Button>
@@ -146,7 +153,7 @@ export default function Header() {
         <Box sx={{ p: 2.5 }}><Logo /></Box>
         <List sx={{ px: 1 }}>
           {nav.map((n) => (
-            <ListItemButton key={n.href} component={Link} href={n.href} onClick={() => setDrawer(false)} sx={{ borderRadius: 3 }}>
+            <ListItemButton key={n.href} component={Link} href={n.href} onClick={() => setDrawer(false)} sx={{ borderRadius: '12px' }}>
               <ListItemIcon>{n.icon}</ListItemIcon>
               <ListItemText primary={n.label} />
             </ListItemButton>
@@ -154,21 +161,21 @@ export default function Header() {
           <Divider sx={{ my: 1 }} />
           {user ? (
             <>
-              <ListItemButton component={Link} href={homeFor(user)} onClick={() => setDrawer(false)} sx={{ borderRadius: 3 }}>
+              <ListItemButton component={Link} href={homeFor(user)} onClick={() => setDrawer(false)} sx={{ borderRadius: '12px' }}>
                 <ListItemIcon><DashboardOutlined /></ListItemIcon>
                 <ListItemText primary={t('nav.dashboard')} />
               </ListItemButton>
-              <ListItemButton onClick={doLogout} sx={{ borderRadius: 3 }}>
+              <ListItemButton onClick={doLogout} sx={{ borderRadius: '12px' }}>
                 <ListItemIcon><Logout /></ListItemIcon>
                 <ListItemText primary={t('nav.logout')} />
               </ListItemButton>
             </>
           ) : (
-            <ListItemButton component={Link} href="/login" onClick={() => setDrawer(false)} sx={{ borderRadius: 3 }}>
+            <ListItemButton component={Link} href="/login" onClick={() => setDrawer(false)} sx={{ borderRadius: '12px' }}>
               <ListItemText primary={t('nav.login')} />
             </ListItemButton>
           )}
-          <ListItemButton onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')} sx={{ borderRadius: 3 }}>
+          <ListItemButton onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')} sx={{ borderRadius: '12px' }}>
             <ListItemIcon>{mode === 'dark' ? <LightModeOutlined /> : <DarkModeOutlined />}</ListItemIcon>
             <ListItemText primary={mode === 'dark' ? 'Light mode' : 'Dark mode'} />
           </ListItemButton>

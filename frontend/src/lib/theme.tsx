@@ -94,7 +94,37 @@ export const theme = createTheme({
         }),
       },
     },
-    MuiPaper: { styleOverrides: { rounded: { borderRadius: 18 } } },
+    // backgroundImage: none stops MUI's dark-mode "elevation" tint, so cards keep one consistent colour
+    MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' }, rounded: { borderRadius: 18 } } },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          textTransform: 'none',
+          fontWeight: 600,
+          borderColor: theme.vars.palette.divider,
+          color: theme.vars.palette.text.secondary,
+          '&.Mui-selected, &.Mui-selected:hover': {
+            color: theme.vars.palette.primary.main,
+            backgroundColor: 'rgba(37, 99, 235, 0.08)',
+          },
+        }),
+      },
+    },
+    MuiToggleButtonGroup: {
+      styleOverrides: {
+        root: { gap: 8, flexWrap: 'wrap' },
+        grouped: ({ theme }) => ({
+          margin: 0,
+          borderRadius: '10px !important',
+          border: `1px solid ${theme.vars.palette.divider} !important`,
+          '&.Mui-selected': { borderColor: `${theme.vars.palette.primary.main} !important` },
+        }),
+      },
+    },
+    MuiAlert: { styleOverrides: { root: { borderRadius: 12 } } },
+    MuiTooltip: { styleOverrides: { tooltip: { borderRadius: 8, fontSize: 12 } } },
+    MuiMenu: { styleOverrides: { paper: { borderRadius: 14 } } },
+    MuiAutocomplete: { styleOverrides: { paper: { borderRadius: 14 }, listbox: { padding: 6, '& .MuiAutocomplete-option': { borderRadius: 8 } } } },
     MuiChip: { styleOverrides: { root: { fontWeight: 500 } } },
     MuiTextField: { defaultProps: { fullWidth: true } },
     MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 12 } } },
