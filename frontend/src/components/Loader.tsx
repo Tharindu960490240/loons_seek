@@ -10,7 +10,7 @@ const dash = keyframes`
 const pulse = keyframes`0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.88); opacity: .75; }`;
 
 /**
- * Rassa.lk spinner: a gradient ring (blue → sky → teal).
+ * Loons Seek spinner: a gradient ring (blue → sky → teal).
  * `color="inherit"` makes it follow the text colour (use inside buttons).
  */
 export function Spinner({ size = 24, color = 'brand', thickness = 4 }: { size?: number; color?: 'brand' | 'inherit'; thickness?: number }) {

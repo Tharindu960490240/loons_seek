@@ -3,6 +3,12 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SkipThrottle } from '@nestjs/throttler';
+import { featuredEnabled } from '../common/constants';
+
+/** Refuses new featured purchases while the feature is switched off. */
+const assertFeaturedOn = () => {
+  if (!featuredEnabled()) throw new ForbiddenException('Featured listings are not available right now. Posting jobs is free.');
+};
 import { createHash, randomBytes } from 'crypto';
 import { Job, Payment, PaymentStatus, Role } from '../entities';
 import { NotificationsService } from '../alerts/notifications.service';
@@ -150,6 +156,7 @@ export class PaymentsController {
 
   @Get('pricing')
   pricing() {
+    assertFeaturedOn();
     return this.payments.pricing();
   }
 
@@ -157,6 +164,7 @@ export class PaymentsController {
   @Roles(Role.EMPLOYER)
   @Post('featured/:jobId')
   start(@CurrentUser() u: AuthUser, @Param('jobId') jobId: string) {
+    assertFeaturedOn();
     return this.payments.startFeatured(u.sub, jobId);
   }
 
@@ -164,6 +172,7 @@ export class PaymentsController {
   @Roles(Role.EMPLOYER)
   @Post(':orderId/dev-confirm')
   devConfirm(@CurrentUser() u: AuthUser, @Param('orderId') orderId: string) {
+    assertFeaturedOn();
     return this.payments.devConfirm(u.sub, orderId);
   }
 

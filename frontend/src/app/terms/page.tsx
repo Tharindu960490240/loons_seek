@@ -3,7 +3,7 @@ import LegalPage from '@/components/LegalPage';
 
 export const metadata: Metadata = {
   title: 'Terms of Use',
-  description: 'The terms for using Rassa.lk as a job seeker or employer.',
+  description: 'The terms for using Loons Seek as a job seeker or employer.',
 };
 
 export default function TermsPage() {

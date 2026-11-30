@@ -14,6 +14,7 @@ import { AlertsModule } from './alerts/alerts.module';
 import { PaymentsModule } from './payments/payments.module';
 import { AdminModule } from './admin/admin.module';
 import { CronModule } from './cron/cron.module';
+import { InvitesModule } from './invites/invites.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { CronModule } from './cron/cron.module';
     PaymentsModule,
     AdminModule,
     CronModule,
+    InvitesModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

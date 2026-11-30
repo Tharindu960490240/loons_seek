@@ -1,4 +1,4 @@
-# Rassa.lk – a Seek-style job portal for Sri Lanka
+# Loons Seek – a Seek-style job portal for Sri Lanka
 
 **Stack:** Next.js 15 + Material UI 7 + MUI X Date Pickers (frontend) · NestJS 11 + TypeORM (backend) · PostgreSQL 16
 
@@ -75,7 +75,7 @@ docker compose up --build
 docker compose exec backend npm run seed:prod   # demo data
 ```
 Open http://localhost:3000. Demo logins (password `Password123`):
-`seeker@rassa.lk`, `employer1@rassa.lk`, `admin@rassa.lk`
+`seeker@demo.loonslab.com`, `employer1@demo.loonslab.com`, `admin@demo.loonslab.com`
 
 ## Quick start (without Docker)
 

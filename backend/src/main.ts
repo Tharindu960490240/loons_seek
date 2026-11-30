@@ -20,7 +20,7 @@ async function createApp(): Promise<INestApplication> {
 
   // API docs at /api/docs (skipped on Vercel to keep cold starts fast; set ENABLE_DOCS=true to show them)
   if (!process.env.VERCEL || process.env.ENABLE_DOCS === 'true') {
-    const docs = new DocumentBuilder().setTitle('Rassa.lk API').setVersion('1.0').addBearerAuth().build();
+    const docs = new DocumentBuilder().setTitle('Loons Seek API').setVersion('1.0').addBearerAuth().build();
     SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, docs));
   }
 

@@ -15,10 +15,10 @@ import InstallPrompt from '@/components/InstallPrompt';
 import ServiceWorker from '@/components/ServiceWorker';
 
 export const metadata: Metadata = {
-  title: { default: 'Rassa.lk – Jobs in Sri Lanka', template: '%s | Rassa.lk' },
+  title: { default: 'Loons Seek – Jobs in Sri Lanka', template: '%s | Loons Seek' },
   description: 'Find jobs in Sri Lanka. Search thousands of vacancies in Colombo, Kandy, Galle, Jaffna and island-wide. Apply online in English, Sinhala or Tamil.',
-  applicationName: 'Rassa.lk',
-  appleWebApp: { capable: true, title: 'Rassa.lk', statusBarStyle: 'default' },
+  applicationName: 'Loons Seek',
+  appleWebApp: { capable: true, title: 'Loons Seek', statusBarStyle: 'default' },
   formatDetection: { telephone: false },
 };
 

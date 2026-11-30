@@ -1,6 +1,6 @@
-/* Rassa.lk service worker: makes the app installable, caches static files,
+/* Loons Seek service worker: makes the app installable, caches static files,
    and shows a friendly offline page when the phone has no signal. */
-const CACHE = 'rassa-v1';
+const CACHE = 'loons-seek-v1';
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', (e) => {

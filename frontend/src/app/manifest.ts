@@ -1,10 +1,10 @@
 import type { MetadataRoute } from 'next';
 
-/** Makes Rassa.lk installable on phones ("Add to Home Screen") and opens it full-screen like an app. */
+/** Makes Loons Seek installable on phones ("Add to Home Screen") and opens it full-screen like an app. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Rassa.lk – Jobs in Sri Lanka',
-    short_name: 'Rassa.lk',
+    name: 'Loons Seek – Jobs in Sri Lanka',
+    short_name: 'Loons Seek',
     description: 'Find jobs in Sri Lanka. Apply in English, Sinhala or Tamil.',
     start_url: '/?source=pwa',
     scope: '/',

@@ -71,7 +71,7 @@ export const theme = createTheme({
   },
   components: {
     MuiButton: {
-      // Every <Button loading> shows the Rassa.lk spinner
+      // Every <Button loading> shows the Loons Seek spinner
       defaultProps: { disableElevation: true, loadingIndicator: <Spinner size={20} color="inherit" /> },
       styleOverrides: {
         root: ({ theme }) => ({

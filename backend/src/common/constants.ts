@@ -33,3 +33,9 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 60);
 }
+
+/**
+ * Paid "featured" listings. Off for now: posting is free for everyone and no payment screens show.
+ * Set FEATURED_ENABLED=true (with the PayHere keys) to bring featured listings back.
+ */
+export const featuredEnabled = () => process.env.FEATURED_ENABLED === 'true';

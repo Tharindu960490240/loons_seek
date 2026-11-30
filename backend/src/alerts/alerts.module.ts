@@ -26,6 +26,26 @@ class AlertDto {
  * - "daily": everyone gets the digest once a day at 8 AM Sri Lanka time. Default on Vercel's
  *   Hobby plan, where cron jobs can only run once a day.
  */
+/**
+ * Alert channels switched on for this site. Email only for now; set ALERT_CHANNELS=EMAIL,SMS,WHATSAPP
+ * (with the Notify.lk / WhatsApp keys) to turn the others on. Existing alerts keep their choices but
+ * only enabled channels are used.
+ */
+export const alertChannels = (): AlertChannel[] => {
+  const on = (process.env.ALERT_CHANNELS || 'EMAIL')
+    .split(',')
+    .map((c) => c.trim().toUpperCase())
+    .filter((c): c is AlertChannel => (Object.values(AlertChannel) as string[]).includes(c));
+  return on.length ? on : [AlertChannel.EMAIL];
+};
+
+/** Drops channels that are switched off; falls back to email so an alert always goes somewhere. */
+export const enabledOnly = (channels: AlertChannel[]) => {
+  const on = alertChannels();
+  const kept = channels.filter((c) => on.includes(c));
+  return kept.length ? kept : [AlertChannel.EMAIL];
+};
+
 export const digestMode = (): 'scheduled' | 'daily' =>
   (process.env.DIGEST_MODE as 'scheduled' | 'daily') || (process.env.VERCEL ? 'daily' : 'scheduled');
 
@@ -59,12 +79,12 @@ export class AlertsService {
   }
 
   create(userId: string, dto: AlertDto) {
-    return this.alerts.save({ ...dto, userId });
+    return this.alerts.save({ ...dto, channels: enabledOnly(dto.channels), userId });
   }
 
   async update(userId: string, id: string, dto: Partial<AlertDto>) {
     await this.own(userId, id);
-    await this.alerts.update(id, dto);
+    await this.alerts.update(id, dto.channels ? { ...dto, channels: enabledOnly(dto.channels) } : dto);
     return this.alerts.findOneBy({ id });
   }
 
@@ -153,16 +173,17 @@ export class AlertsService {
     const link = jobs.length === 1 ? `${site}/jobs/${first.id}` : `${site}/jobs?${params}`;
 
     const tasks: Promise<unknown>[] = [];
-    if (alert.channels.includes(AlertChannel.EMAIL)) {
+    const channels = enabledOnly(alert.channels);
+    if (channels.includes(AlertChannel.EMAIL)) {
       const label = [alert.keywords, alert.category?.nameEn, alert.district].filter(Boolean).join(' · ') || ({ EN: 'All jobs', SI: 'සියලු රැකියා', TA: 'அனைத்து வேலைகளும்' } as const)[user.language];
       tasks.push(
         this.notify.send(user.email, jobAlertEmail({ lang: user.language, site, name: user.name, alertLabel: label, jobs: jobs.map(toEmailJob), allUrl: `${site}/jobs?${params}` })),
       );
     }
-    if (user.phone && alert.channels.includes(AlertChannel.SMS)) {
-      tasks.push(this.notify.sendSms(user.phone, `Rassa.lk: ${headline} ${link}`));
+    if (user.phone && channels.includes(AlertChannel.SMS)) {
+      tasks.push(this.notify.sendSms(user.phone, `Loons Seek: ${headline} ${link}`));
     }
-    if (user.phone && alert.channels.includes(AlertChannel.WHATSAPP)) {
+    if (user.phone && channels.includes(AlertChannel.WHATSAPP)) {
       tasks.push(this.notify.sendWhatsApp(user.phone, [user.name, headline, link]));
     }
     await Promise.all(tasks);

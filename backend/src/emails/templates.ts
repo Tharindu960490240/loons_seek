@@ -1,8 +1,10 @@
 /**
- * Every transactional email Rassa.lk sends. Each function returns subject + HTML + plain text
+ * Every transactional email Loons Seek sends. Each function returns subject + HTML + plain text
  * in the recipient's language. Run `npm run email:preview` to see them all in a browser.
  */
 import { Lang } from '../entities';
+import { featuredEnabled } from '../common/constants';
+import { LOGO_PNG } from './logo-data';
 import { ICON_PNG } from './icon-data';
 import { C, button, details, esc, h1, icon, iconLine, jobCard, layout, panel, p, spacer, toText, type EmailJob } from './layout';
 import { S, common } from './strings';
@@ -39,6 +41,10 @@ function finish(lang: Lang, subject: string, opts: Parameters<typeof layout>[0])
   const attachments = used.map((n) => ({
     filename: `${n}.png`, content: Buffer.from(ICON_PNG[n], 'base64'), contentType: 'image/png' as const, cid: `icon-${n}`, contentDisposition: 'inline' as const,
   }));
+  // The loon logo in the header, embedded like the icons so it shows with images off
+  if (html.includes('cid:brand-logo')) {
+    attachments.push({ filename: 'loons-seek.png', content: Buffer.from(LOGO_PNG, 'base64'), contentType: 'image/png' as const, cid: 'brand-logo', contentDisposition: 'inline' as const });
+  }
   return { subject, html, text: toText(html), attachments };
 }
 
@@ -67,7 +73,7 @@ export function welcomeEmail(o: { lang: Lang; site: string; name: string; role: 
   const body =
     h1(tr(lang, 'welcome.title', { name: first })) +
     p(seeker ? tr(lang, 'welcome.seeker') : tr(lang, 'welcome.employer', { company: o.company ?? '' })) +
-    steps(seeker ? [tr(lang, 'welcome.step1s'), tr(lang, 'welcome.step2s'), tr(lang, 'welcome.step3s')] : [tr(lang, 'welcome.step1e'), tr(lang, 'welcome.step2e'), tr(lang, 'welcome.step3e')]) +
+    steps(seeker ? [tr(lang, 'welcome.step1s'), tr(lang, 'welcome.step2s'), tr(lang, 'welcome.step3s')] : [tr(lang, 'welcome.step1e'), tr(lang, 'welcome.step2e'), tr(lang, featuredEnabled() ? 'welcome.step3e' : 'welcome.step3eFree')]) +
     button(tr(lang, seeker ? 'welcome.ctaS' : 'welcome.ctaE', {}, true), seeker ? `${site}/dashboard/profile` : `${site}/employer/jobs/new`) +
     signoff(lang);
   return finish(lang, tr(lang, 'welcome.subject', { name: first }, true), { lang, siteUrl: site, preheader: tr(lang, 'welcome.pre', {}, true), icon: 'welcome', body });
@@ -154,9 +160,9 @@ export function interviewIcs(o: { uid: string; start: Date; minutes?: number; ti
   const txt = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
   const end = new Date(o.start.getTime() + (o.minutes ?? 45) * 60_000);
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rassa.lk//Interviews//EN', 'CALSCALE:GREGORIAN', 'METHOD:REQUEST',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Loons Seek//Interviews//EN', 'CALSCALE:GREGORIAN', 'METHOD:REQUEST',
     'BEGIN:VEVENT',
-    `UID:${o.uid}@rassa.lk`,
+    `UID:${o.uid}@demo.loonslab.com`,
     `DTSTAMP:${stamp(new Date())}`,
     `DTSTART:${stamp(o.start)}`,
     `DTEND:${stamp(end)}`,
@@ -240,8 +246,8 @@ export function jobApprovedEmail(o: { lang: Lang; site: string; name: string; jo
     p(tr(lang, 'approved.body', { title: job.title })) +
     jobCard(job, `${site}/jobs/${job.id}`, common[lang].featured) +
     button(tr(lang, 'approved.cta', {}, true), `${site}/jobs/${job.id}`) +
-    spacer(8) +
-    panel(p(tr(lang, 'approved.feature', { days: o.days }), 'margin:0;font-size:14px;line-height:22px;'), C.amber, '#FFFBEB');
+    // Suggest featuring only while paid featured listings are switched on
+    (featuredEnabled() ? spacer(8) + panel(p(tr(lang, 'approved.feature', { days: o.days }), 'margin:0;font-size:14px;line-height:22px;'), C.amber, '#FFFBEB') : '');
   return finish(lang, tr(lang, 'approved.subject', { title: job.title }, true), { lang, siteUrl: site, preheader: tr(lang, 'approved.pre', { title: job.title }, true), icon: 'rocket', accent: C.green, body, manageUrl: `${site}/employer`, manageLabel: common[lang].account });
 }
 
@@ -261,6 +267,27 @@ export function jobRejectedEmail(o: { lang: Lang; site: string; name: string; jo
     lang, siteUrl: site, preheader: tr(lang, `${k}.pre`, { title: job.title }, true), icon: o.takenDown ? 'warning' : 'edit', accent: o.takenDown ? C.red : C.amber, body,
     manageUrl: `${site}/employer`, manageLabel: common[lang].account,
   });
+}
+
+/** Invitation for a company to set up its own employer account. Nothing is created until they accept. */
+export function companyInviteEmail(o: {
+  lang: Lang; site: string; company: string; contactName?: string | null; inviter: string; note?: string | null; link: string; expiresAt: Date;
+}): Email {
+  const { lang, site } = o;
+  const date = new Intl.DateTimeFormat(lang === 'SI' ? 'si-LK' : lang === 'TA' ? 'ta-LK' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Colombo' }).format(o.expiresAt);
+  const greeting = o.contactName ? tr(lang, 'invite.hi', { name: o.contactName.split(' ')[0] }) : tr(lang, 'invite.hiTeam', { company: o.company });
+  const body =
+    h1(tr(lang, 'invite.title')) +
+    p(greeting) +
+    p(tr(lang, 'invite.body', { inviter: o.inviter, company: o.company })) +
+    (o.note ? panel(p(`<b>${tr(lang, 'invite.noteFrom', { inviter: o.inviter })}</b><br>${esc(o.note).replace(/\n/g, '<br>')}`, 'margin:0;font-size:15px;line-height:24px;')) : '') +
+    steps([tr(lang, 'invite.step1'), tr(lang, 'invite.step2'), tr(lang, 'invite.step3')]) +
+    button(tr(lang, 'invite.cta', {}, true), o.link) +
+    p(tr(lang, 'invite.how'), 'font-size:14px;line-height:22px;') +
+    panel(p(tr(lang, 'invite.expiry', { date }), 'margin:0;font-size:14px;line-height:22px;'), C.amber, '#FFFBEB') +
+    p(tr(lang, 'invite.ignore'), 'font-size:14px;line-height:22px;') +
+    p(`${tr(lang, 'invite.fallback')}<br><a href="${esc(o.link)}" style="color:${C.blue};word-break:break-all;font-size:13px;">${esc(o.link)}</a>`, 'font-size:13px;line-height:20px;color:#94A3B8;margin-bottom:0;');
+  return finish(lang, tr(lang, 'invite.subject', { company: o.company }, true), { lang, siteUrl: site, preheader: tr(lang, 'invite.pre', {}, true), icon: 'rocket', body });
 }
 
 export function receiptEmail(o: { lang: Lang; site: string; name: string; jobTitle: string; orderId: string; amount: number; currency: string; days: number; paidAt: Date; featuredUntil: Date; ref?: string | null }): Email {

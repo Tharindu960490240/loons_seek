@@ -128,7 +128,7 @@ export class ApplicationsService {
     if (text && app.status !== status) {
       const msg = `${text}: ${app.job!.title} at ${app.job!.company!.name}.`;
       await this.notify.send(app.user!.email, statusEmail({ lang: app.user!.language, site: this.site, name: app.user!.name, status: status as 'SHORTLISTED' | 'HIRED' | 'REJECTED', job: toEmailJob(app.job!) }));
-      if (app.user!.phone) await this.notify.sendSms(app.user!.phone, `Rassa.lk: ${msg}`);
+      if (app.user!.phone) await this.notify.sendSms(app.user!.phone, `Loons Seek: ${msg}`);
     }
     return { ...app, status, job: undefined, user: undefined };
   }
@@ -147,11 +147,11 @@ export class ApplicationsService {
       user.email,
       interviewEmail({
         lang: user.language, site: this.site, name: user.name, job: toEmailJob(app.job!), when, location: dto.location, note: dto.note,
-        applicationId: app.id, organizerEmail: 'interviews@rassa.lk',
+        applicationId: app.id, organizerEmail: 'interviews@loonslab.com',
       }),
     );
     if (user.phone) {
-      await this.notify.sendSms(user.phone, `Rassa.lk: ${msg}`);
+      await this.notify.sendSms(user.phone, `Loons Seek: ${msg}`);
       await this.notify.sendWhatsApp(user.phone, [user.name, msg, dto.note ?? '']);
     }
     return { id, status, interviewAt: when, interviewLocation: dto.location ?? null, interviewNote: dto.note ?? null };

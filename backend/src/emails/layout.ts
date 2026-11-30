@@ -1,5 +1,5 @@
 /**
- * Rassa.lk email layout + building blocks.
+ * Loons Seek email layout + building blocks.
  *
  * Built for real inboxes: table layout, inline styles, no images required (the logo is
  * pure HTML so it shows even when images are blocked), 600px max width that collapses on
@@ -159,7 +159,7 @@ export function layout(o: LayoutOptions) {
 <meta name="x-apple-disable-message-reformatting">
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
-<title>Rassa.lk</title>
+<title>Loons Seek</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
 <style>
   body,table,td,a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
@@ -201,8 +201,8 @@ export function layout(o: LayoutOptions) {
         <tr><td align="left" class="px" style="padding:0 8px 20px;">
           <a href="${esc(o.siteUrl)}" target="_blank" style="text-decoration:none;">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-              <td width="38" height="38" align="center" bgcolor="${C.blue}" style="width:38px;height:38px;border-radius:11px;background:${C.blue};background-image:linear-gradient(135deg,${C.blue} 0%,${C.sky} 60%,${C.teal} 100%);font-family:${FONT};font-size:21px;font-weight:900;color:#ffffff;line-height:38px;">R</td>
-              <td class="dm-text" style="padding-left:10px;font-family:${FONT};font-size:21px;font-weight:800;letter-spacing:-0.4px;color:${C.ink};">Rassa<span style="color:${C.blue};">.lk</span></td>
+              <td width="38" height="38" style="width:38px;height:38px;"><img src="cid:brand-logo" width="38" height="38" alt="Loons Seek" style="display:block;width:38px;height:38px;border:0;outline:none;border-radius:11px;"></td>
+              <td class="dm-text" style="padding-left:10px;font-family:${FONT};font-size:21px;font-weight:800;letter-spacing:-0.4px;color:${C.ink};">Loons<span style="color:${C.blue};"> Seek</span></td>
             </tr></table>
           </a>
         </td></tr>
@@ -230,9 +230,9 @@ export function layout(o: LayoutOptions) {
             &nbsp;·&nbsp;
             <a href="${esc(o.manageUrl ?? o.siteUrl + '/dashboard')}" style="color:${C.slate};text-decoration:none;font-weight:600;">${o.manageLabel ?? t.account}</a>
             &nbsp;·&nbsp;
-            <a href="mailto:support@rassa.lk" style="color:${C.slate};text-decoration:none;font-weight:600;">${t.help}</a>
+            <a href="mailto:support@loonslab.com" style="color:${C.slate};text-decoration:none;font-weight:600;">${t.help}</a>
           </p>
-          <p style="margin:0;font-family:${FONT};font-size:12px;line-height:18px;color:${C.muted};">© ${new Date().getFullYear()} Rassa.lk · Colombo, Sri Lanka</p>
+          <p style="margin:0;font-family:${FONT};font-size:12px;line-height:18px;color:${C.muted};">© ${new Date().getFullYear()} Loons Seek · Colombo, Sri Lanka</p>
         </td></tr>
       </table>
       <!--[if mso]></td></tr></table><![endif]-->
@@ -260,7 +260,6 @@ export function toText(html: string) {
     .replace(/&#\d+;/g, '')
     .replace(/[ \t]+/g, ' ')
     .split('\n').map((l) => l.trim()).join('\n')
-    .replace(/^R\nRassa\.lk/, 'Rassa.lk')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }

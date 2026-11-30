@@ -1,8 +1,8 @@
 {
-  "name": "rassa-lk-backend",
+  "name": "loons-seek-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Rassa.lk API - NestJS + TypeORM + PostgreSQL job portal for Sri Lanka",
+  "description": "Loons Seek API - NestJS + TypeORM + PostgreSQL job portal for Sri Lanka",
   "scripts": {
     "build": "nest build",
     "start": "node dist/main",

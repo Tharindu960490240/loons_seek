@@ -1,8 +1,9 @@
+import { featuredEnabled } from '../common/constants';
 import { Controller, Get, Module } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { Category, Company, Job, JobStatus, Role, User } from '../entities';
 import { DISTRICTS } from '../common/constants';
-import { digestMode } from '../alerts/alerts.module';
+import { alertChannels, digestMode } from '../alerts/alerts.module';
 import { MAX_CV_BYTES } from '../common/upload';
 
 @Controller('meta')
@@ -27,7 +28,7 @@ export class MetaController {
   /** Settings the website needs to know about. */
   @Get('config')
   config() {
-    return { digestMode: digestMode(), maxCvMb: MAX_CV_BYTES / 1024 / 1024 };
+    return { digestMode: digestMode(), maxCvMb: MAX_CV_BYTES / 1024 / 1024, alertChannels: alertChannels(), featured: featuredEnabled() };
   }
 
   @Get('districts')

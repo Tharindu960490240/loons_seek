@@ -3,7 +3,7 @@
 // Same look and props:  <CustomSnackbar open severity message onClose anchorOrigin />
 // Plus a provider so any screen can call either:
 //   const { enqueueSnackbar } = useSnackbar();  enqueueSnackbar('Saved', { variant: 'success' });
-//   const toast = useToast();                    toast('Saved');            // existing Rassa.lk API
+//   const toast = useToast();                    toast('Saved');            // existing Loons Seek API
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import Snackbar, { type SnackbarCloseReason, type SnackbarOrigin } from '@mui/material/Snackbar';
 import Slide, { type SlideProps } from '@mui/material/Slide';
@@ -161,7 +161,7 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
 export const useSnackbar = () => useContext(SnackbarContext);
 
 // ---------------------------------------------------------------------------
-// Rassa.lk shorthand used across the app:  toast(message, severity = 'success', { title, duration })
+// Loons Seek shorthand used across the app:  toast(message, severity = 'success', { title, duration })
 // ---------------------------------------------------------------------------
 export const ToastProvider = SnackbarProvider;
 

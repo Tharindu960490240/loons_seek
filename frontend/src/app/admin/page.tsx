@@ -1,6 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
+import InvitesTab from '@/components/admin/InvitesTab';
+import { useSiteConfig } from '@/lib/config';
 import {
   Alert, Box, Button, Card, Chip, Container, Grid, IconButton, InputAdornment, Pagination, Skeleton, Stack, Switch, Tab, Tabs, TextField, Typography,
 } from '@mui/material';
@@ -36,6 +38,7 @@ type AdminCompany = { id: string; name: string; slug: string; logoUrl?: string; 
 export default function AdminPage() {
   const { ready } = useRequireRole('ADMIN');
   const { t, catName, lang } = useI18n();
+  const { featured } = useSiteConfig();
   const toast = useToast();
   const [tab, setTab] = useState(0);
   const [stats, setStats] = useState<Stats | null>(null);
@@ -142,17 +145,18 @@ export default function AdminPage() {
         }
       />
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid size={{ xs: 6, md: 2 }}><StatCard label={t('stats.seekers')} value={stats?.users ?? '–'} icon={<PeopleOutline />} /></Grid>
-        <Grid size={{ xs: 6, md: 2 }}><StatCard label={t('stats.companies')} value={stats?.employers ?? '–'} icon={<ApartmentOutlined />} /></Grid>
-        <Grid size={{ xs: 6, md: 2 }}><StatCard label={t('stats.jobs')} value={stats?.jobs ?? '–'} icon={<WorkOutline />} color="success.main" /></Grid>
-        <Grid size={{ xs: 6, md: 2 }}><StatCard label={t('emp.pending')} value={stats?.pending ?? '–'} icon={<HourglassEmpty />} color="warning.main" /></Grid>
-        <Grid size={{ xs: 6, md: 2 }}><StatCard label={t('emp.applications')} value={stats?.applications ?? '–'} icon={<AssignmentOutlined />} color="info.main" /></Grid>
-        <Grid size={{ xs: 6, md: 2 }}><StatCard label="Revenue (LKR)" value={stats ? stats.revenue.toLocaleString() : '–'} icon={<PaymentsOutlined />} color="secondary.main" /></Grid>
+        <Grid size={{ xs: 6, md: featured ? 2 : 2.4 }}><StatCard label={t('stats.seekers')} value={stats?.users ?? '–'} icon={<PeopleOutline />} /></Grid>
+        <Grid size={{ xs: 6, md: featured ? 2 : 2.4 }}><StatCard label={t('stats.companies')} value={stats?.employers ?? '–'} icon={<ApartmentOutlined />} /></Grid>
+        <Grid size={{ xs: 6, md: featured ? 2 : 2.4 }}><StatCard label={t('stats.jobs')} value={stats?.jobs ?? '–'} icon={<WorkOutline />} color="success.main" /></Grid>
+        <Grid size={{ xs: 6, md: featured ? 2 : 2.4 }}><StatCard label={t('emp.pending')} value={stats?.pending ?? '–'} icon={<HourglassEmpty />} color="warning.main" /></Grid>
+        <Grid size={{ xs: 6, md: featured ? 2 : 2.4 }}><StatCard label={t('emp.applications')} value={stats?.applications ?? '–'} icon={<AssignmentOutlined />} color="info.main" /></Grid>
+        {featured && <Grid size={{ xs: 6, md: 2 }}><StatCard label="Revenue (LKR)" value={stats ? stats.revenue.toLocaleString() : '–'} icon={<PaymentsOutlined />} color="secondary.main" /></Grid>}
       </Grid>
 
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2 }}>
         <Tab label={`${t('admin.jobs')}${stats?.pending ? ` (${stats.pending})` : ''}`} />
         <Tab label={t('nav.companies')} />
+        <Tab label={t('invites.tab')} />
       </Tabs>
 
       {tab === 0 && (
@@ -319,6 +323,8 @@ export default function AdminPage() {
           ))}
         </Stack>
       )}
+
+      {tab === 2 && <InvitesTab />}
     </Container>
   );
 }

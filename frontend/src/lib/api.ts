@@ -1,9 +1,20 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
-const TOKEN_KEY = 'rassa_token';
+const TOKEN_KEY = 'loons_seek_token';
+/** Name used before the rename to Loons Seek; read once and moved so nobody is signed out. */
+const OLD_TOKEN_KEY = 'rassa_token';
+function migrateToken() {
+  const old = window.localStorage.getItem(OLD_TOKEN_KEY);
+  if (old && !window.localStorage.getItem(TOKEN_KEY)) window.localStorage.setItem(TOKEN_KEY, old);
+  if (old) window.localStorage.removeItem(OLD_TOKEN_KEY);
+}
 
 export const tokenStore = {
-  get: () => (typeof window === 'undefined' ? null : window.localStorage.getItem(TOKEN_KEY)),
+  get: () => {
+    if (typeof window === 'undefined') return null;
+    migrateToken();
+    return window.localStorage.getItem(TOKEN_KEY);
+  },
   set: (t: string) => window.localStorage.setItem(TOKEN_KEY, t),
   clear: () => window.localStorage.removeItem(TOKEN_KEY),
 };

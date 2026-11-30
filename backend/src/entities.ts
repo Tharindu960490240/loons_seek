@@ -187,4 +187,35 @@ export class PasswordReset {
   @CreateDateColumn({ type: 'timestamptz' }) createdAt!: Date;
 }
 
-export const ENTITIES = [PasswordReset, User, SeekerProfile, Company, Category, Job, Application, SavedJob, JobAlert, Payment];
+export enum InviteStatus { PENDING = 'PENDING', ACCEPTED = 'ACCEPTED', REVOKED = 'REVOKED' }
+
+/**
+ * An admin's invitation for a company to join. No account exists until the company opens the link,
+ * picks its own password and accepts the Terms. "Expired" is a PENDING invite past expiresAt.
+ */
+@Entity('company_invites')
+export class CompanyInvite {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ length: 120 }) companyName!: string;
+  @Column({ type: 'varchar', length: 80, nullable: true }) contactName!: string | null;
+  @Index() @Column() email!: string;
+  @Column({ type: 'enum', enum: Lang, default: Lang.EN }) language!: Lang;
+  /** Optional personal line from the admin, shown in the email. */
+  @Column({ type: 'varchar', length: 500, nullable: true }) note!: string | null;
+  /** Mark the company verified when it joins, so its jobs skip review. */
+  @Column({ default: false }) autoVerify!: boolean;
+  /** SHA-256 of the token; the raw token only exists in the email link. */
+  @Index({ unique: true }) @Column() tokenHash!: string;
+  @Column({ type: 'timestamptz' }) expiresAt!: Date;
+  @Index() @Column({ type: 'enum', enum: InviteStatus, default: InviteStatus.PENDING }) status!: InviteStatus;
+  @Column({ type: 'uuid', nullable: true }) invitedById!: string | null;
+  @ManyToOne(() => User, { onDelete: 'SET NULL' }) @JoinColumn({ name: 'invitedById' }) invitedBy?: Relation<User>;
+  @Column({ type: 'uuid', nullable: true }) acceptedUserId!: string | null;
+  @Column({ type: 'timestamptz', nullable: true }) acceptedAt!: Date | null;
+  @Column({ type: 'int', default: 1 }) sendCount!: number;
+  @Column({ type: 'timestamptz' }) lastSentAt!: Date;
+  @CreateDateColumn({ type: 'timestamptz' }) createdAt!: Date;
+  @UpdateDateColumn({ type: 'timestamptz' }) updatedAt!: Date;
+}
+
+export const ENTITIES = [CompanyInvite, PasswordReset, User, SeekerProfile, Company, Category, Job, Application, SavedJob, JobAlert, Payment];

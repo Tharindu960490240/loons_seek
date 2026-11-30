@@ -68,7 +68,7 @@ export class AuthService {
     return this.config.get<string>('FRONTEND_URL', 'http://localhost:3000');
   }
 
-  private assertStrong(password: string, ctx: { email?: string; name?: string }) {
+  assertStrong(password: string, ctx: { email?: string; name?: string }) {
     const problem = passwordProblem(password, ctx);
     if (problem) throw new BadRequestException(problem);
   }
@@ -99,7 +99,7 @@ export class AuthService {
     await this.users.update(user.id, { passwordHash: await bcrypt.hash(dto.password, 10), passwordChangedAt: new Date() });
     await this.resets.update({ userId: user.id, usedAt: IsNull() }, { usedAt: new Date() });
     await this.notify.send(user.email, passwordChangedEmail({ lang: user.language, site: this.site, name: user.name, email: user.email, when: new Date() }));
-    if (user.phone) await this.notify.sendSms(user.phone, 'Rassa.lk: your password was just reset. If this was not you, contact support.');
+    if (user.phone) await this.notify.sendSms(user.phone, 'Loons Seek: your password was just reset. If this was not you, contact support.');
     // Sign them straight in with a fresh session
     return { token: this.sign(user), user: this.publicUser(user) };
   }
@@ -117,7 +117,7 @@ export class AuthService {
     return { token: this.sign(user), user: this.publicUser(user) };
   }
 
-  private sign(user: User) {
+  sign(user: User) {
     const payload: AuthUser = { sub: user.id, email: user.email, role: user.role, name: user.name };
     return this.jwt.sign(payload);
   }
@@ -257,6 +257,6 @@ export class AuthController {
   ],
   controllers: [AuthController],
   providers: [AuthService, AuthGuard, OptionalAuthGuard, NotificationsService],
-  exports: [JwtModule, AuthGuard, OptionalAuthGuard],
+  exports: [JwtModule, AuthGuard, OptionalAuthGuard, AuthService],
 })
 export class AuthModule {}

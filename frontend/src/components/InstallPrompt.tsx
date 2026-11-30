@@ -1,4 +1,5 @@
 'use client';
+import { LoonTile } from '@/components/LoonMark';
 import { useEffect, useState } from 'react';
 import { Box, Button, IconButton, Paper, Slide, Stack, Typography } from '@mui/material';
 import Close from '@mui/icons-material/CloseRounded';
@@ -7,7 +8,7 @@ import { useI18n } from '@/lib/i18n';
 import { BOTTOM_NAV_HEIGHT } from './BottomNav';
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
-const KEY = 'rassa_install_dismissed';
+const KEY = 'loons_seek_install_dismissed';
 
 /**
  * "Add to home screen" banner for phones. Android/Chrome gets a one-tap Install button;
@@ -67,7 +68,7 @@ export default function InstallPrompt() {
         }}
       >
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
-          <Box sx={{ width: 44, height: 44, flexShrink: 0, borderRadius: '12px', display: 'grid', placeItems: 'center', color: '#fff', fontWeight: 900, fontSize: 22, background: 'linear-gradient(135deg,#2563EB,#0EA5E9 60%,#14B8A6)' }}>R</Box>
+          <LoonTile size={44} />
           <Box sx={{ flex: 1 }}>
             <Typography fontWeight={700}>{t('pwa.install')}</Typography>
             <Typography variant="body2" color="text.secondary">

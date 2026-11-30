@@ -34,16 +34,24 @@ function AlertsInner() {
     keywords: params.get('keywords') ?? '',
     district: params.get('district') ?? '',
     categoryId: '',
-    channels: (user?.phone ? ['WHATSAPP', 'EMAIL'] : ['EMAIL']) as Channel[],
+    channels: ['EMAIL'] as Channel[],
     frequency: 'INSTANT' as 'INSTANT' | 'DAILY',
   });
   const [digest, setDigest] = useState<Dayjs | null>(dayjs().tz(LK_TZ).hour(8).minute(0));
 
   const [digestMode, setDigestMode] = useState<'scheduled' | 'daily'>('scheduled');
+  // Channels switched on by the server (email only until SMS/WhatsApp are set up)
+  const [enabled, setEnabled] = useState<Channel[]>(['EMAIL']);
+  const emailOnly = enabled.length === 1 && enabled[0] === 'EMAIL';
   const load = () => api<AlertRow[]>('/alerts').then(setAlerts).catch(() => undefined);
   useEffect(() => {
     load();
-    api<{ digestMode: 'scheduled' | 'daily' }>('/meta/config').then((c) => setDigestMode(c.digestMode)).catch(() => undefined);
+    api<{ digestMode: 'scheduled' | 'daily'; alertChannels?: Channel[] }>('/meta/config')
+      .then((c) => {
+        setDigestMode(c.digestMode);
+        if (c.alertChannels?.length) setEnabled(c.alertChannels);
+      })
+      .catch(() => undefined);
     api<Category[]>('/meta/categories').then(setCategories).catch(() => undefined);
   }, []);
 
@@ -111,19 +119,27 @@ function AlertsInner() {
                 {DISTRICTS.map((d) => <MenuItem key={d} value={d}>{d}</MenuItem>)}
               </Select>
             </FormControl>
-            <FormControl>
-              <FormLabel sx={{ mb: 1 }}>{t('alerts.channels')}</FormLabel>
-              <FormGroup row>
-                {(['WHATSAPP', 'SMS', 'EMAIL'] as Channel[]).map((c) => (
-                  <FormControlLabel
-                    key={c}
-                    control={<Checkbox checked={form.channels.includes(c)} onChange={() => toggleChannel(c)} disabled={c !== 'EMAIL' && !user?.phone} />}
-                    label={<Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>{CH_ICON[c]}<span>{t(`alerts.${c}`)}</span></Stack>}
-                  />
-                ))}
-              </FormGroup>
-            </FormControl>
-            {!user?.phone && <Alert severity="info">{t('alerts.phoneNeeded')}</Alert>}
+            {emailOnly ? (
+              <Alert severity="info" icon={<Email fontSize="small" />} sx={{ borderRadius: '12px' }}>
+                {t('alerts.byEmail', { email: user?.email ?? '' })}
+              </Alert>
+            ) : (
+              <>
+                <FormControl>
+                  <FormLabel sx={{ mb: 1 }}>{t('alerts.channels')}</FormLabel>
+                  <FormGroup row>
+                    {(['WHATSAPP', 'SMS', 'EMAIL'] as Channel[]).filter((c) => enabled.includes(c)).map((c) => (
+                      <FormControlLabel
+                        key={c}
+                        control={<Checkbox checked={form.channels.includes(c)} onChange={() => toggleChannel(c)} disabled={c !== 'EMAIL' && !user?.phone} />}
+                        label={<Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>{CH_ICON[c]}<span>{t(`alerts.${c}`)}</span></Stack>}
+                      />
+                    ))}
+                  </FormGroup>
+                </FormControl>
+                {!user?.phone && <Alert severity="info">{t('alerts.phoneNeeded')}</Alert>}
+              </>
+            )}
             <Box>
               <FormLabel>{t('alerts.frequency')}</FormLabel>
               <ToggleButtonGroup exclusive fullWidth color="primary" value={form.frequency} onChange={(_, v) => v && setForm({ ...form, frequency: v })} sx={{ mt: 1 }}>
@@ -164,7 +180,7 @@ function AlertsInner() {
                     {[a.category && catName(a.category), a.district || t('alerts.anyDistrict')].filter(Boolean).join(' · ')}
                   </Typography>
                   <Stack direction="row" spacing={1} sx={{ mt: 1.5, flexWrap: 'wrap', rowGap: 1 }}>
-                    {a.channels.map((c) => <Chip key={c} size="small" icon={CH_ICON[c]} label={t(`alerts.${c}`)} />)}
+                    {a.channels.filter((c) => enabled.includes(c)).map((c) => <Chip key={c} size="small" icon={CH_ICON[c]} label={t(`alerts.${c}`)} />)}
                     <Chip size="small" variant="outlined" label={a.frequency === 'DAILY' && a.digestTime && digestMode === 'scheduled' ? `${t('alerts.DAILY')} · ${dayjs(`2000-01-01T${a.digestTime}`).format('h:mm A')}` : t(`alerts.${a.frequency}`)} />
                   </Stack>
                 </Box>

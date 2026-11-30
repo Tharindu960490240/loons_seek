@@ -1,7 +1,7 @@
 /**
  * Privacy Policy and Terms of Use content, in English, Sinhala and Tamil.
  *
- * DRAFT: written to match how Rassa.lk actually handles data, but it has NOT been reviewed by a lawyer.
+ * DRAFT: written to match how Loons Seek actually handles data, but it has NOT been reviewed by a lawyer.
  * Have a Sri Lankan lawyer check it (especially against the Personal Data Protection Act, No. 9 of 2022)
  * before launch, and have a native speaker check the Sinhala and Tamil.
  *
@@ -13,12 +13,12 @@ import type { Lang } from './api';
 
 export const LEGAL = {
   /** Registered business name, as on your business registration certificate. */
-  company: 'Rassa.lk',
+  company: 'Loons Lab',
   /** Registered business address. Leave empty to hide the line until you have one. */
   address: '',
-  /** Inbox that answers privacy and data requests. */
-  email: 'privacy@rassa.lk',
-  site: 'rassa.lk',
+  /** Inbox that answers privacy and data requests. Make sure someone reads it. */
+  email: 'privacy@loonslab.com',
+  site: 'Loons Seek',
   /** Date this version takes effect (YYYY-MM-DD). Also used as the version id stored on each account. */
   version: '2026-12-01',
 };

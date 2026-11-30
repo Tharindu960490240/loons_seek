@@ -19,21 +19,15 @@ import { useI18n, LANG_LABELS } from '@/lib/i18n';
 import { homeFor, useAuth } from '@/lib/auth';
 import { api, type Lang } from '@/lib/api';
 import { initials } from '@/lib/constants';
+import LoonMark from '@/components/LoonMark';
 
 export function Logo() {
   return (
-    <Box component={Link} href="/" sx={{ display: 'flex', alignItems: 'center', gap: 1, textDecoration: 'none', color: 'inherit' }}>
-      <Box
-        sx={{
-          width: 36, height: 36, borderRadius: '11px', display: 'grid', placeItems: 'center',
-          background: 'linear-gradient(135deg, #2563EB 0%, #0EA5E9 60%, #14B8A6 100%)',
-          color: '#fff', fontWeight: 900, fontSize: 20, boxShadow: '0 4px 14px rgba(37,99,235,.35)',
-        }}
-      >
-        R
-      </Box>
-      <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: '-0.03em' }}>
-        Rassa<Box component="span" sx={{ color: 'primary.main' }}>.lk</Box>
+    <Box component={Link} href="/" aria-label="Loons Seek home" sx={{ display: 'flex', alignItems: 'center', gap: 1, textDecoration: 'none', color: 'text.primary' }}>
+      {/* The Loons Lab loon: ink in light mode, white in dark mode (follows the text colour) */}
+      <LoonMark size={34} />
+      <Typography variant="h6" component="span" sx={{ fontWeight: 800, letterSpacing: '-0.03em', whiteSpace: 'nowrap' }}>
+        Loons<Box component="span" sx={{ color: 'primary.main' }}> Seek</Box>
       </Typography>
     </Box>
   );

@@ -15,6 +15,7 @@ import EditOutlined from '@mui/icons-material/EditOutlined';
 import { api, type Job } from '@/lib/api';
 import { EmptyState, StatCard, StatusChip } from '@/components/ui';
 import { useI18n } from '@/lib/i18n';
+import { useSiteConfig } from '@/lib/config';
 import { useToast } from '@/components/Toast';
 import { useMobile } from '@/lib/useMobile';
 import dayjs from 'dayjs';
@@ -31,6 +32,7 @@ function EmployerHome() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [featureJob, setFeatureJob] = useState<Job | null>(null);
+  const { featured } = useSiteConfig();
 
   const load = () => {
     api<Stats>('/jobs/mine/stats').then(setStats).catch(() => undefined);
@@ -93,7 +95,7 @@ function EmployerHome() {
                 {j.applicationCount ?? 0}
               </Button>
               <Button component={Link} href={`/employer/jobs/${j.id}/edit`} variant="outlined" startIcon={<EditOutlined />}>{t('emp.edit')}</Button>
-              {j.status === 'APPROVED' && (
+              {featured && j.status === 'APPROVED' && (
                 <Button variant="outlined" color="secondary" startIcon={<BoltRounded />} onClick={() => setFeatureJob(j)}>{t('emp.feature')}</Button>
               )}
               {j.status === 'CLOSED' ? (
@@ -106,7 +108,7 @@ function EmployerHome() {
         </Card>
       ))}
 
-      {featureJob && <FeatureDialog job={featureJob} onClose={() => setFeatureJob(null)} onPaid={() => { setFeatureJob(null); toast(t('emp.paid')); load(); }} />}
+      {featured && featureJob && <FeatureDialog job={featureJob} onClose={() => setFeatureJob(null)} onPaid={() => { setFeatureJob(null); toast(t('emp.paid')); load(); }} />}
     </Stack>
   );
 }

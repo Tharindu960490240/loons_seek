@@ -58,15 +58,15 @@ async function main() {
   const ensureUser = async (data: Partial<User>) =>
     (await m.findOneBy(User, { email: data.email! })) ?? m.save(User, { ...data, passwordHash });
 
-  await ensureUser({ email: 'admin@rassa.lk', name: 'Site Admin', role: Role.ADMIN });
-  const seeker = await ensureUser({ email: 'seeker@rassa.lk', name: 'Nimal Perera', role: Role.SEEKER, phone: '94771234567' });
+  await ensureUser({ email: 'admin@demo.loonslab.com', name: 'Site Admin', role: Role.ADMIN });
+  const seeker = await ensureUser({ email: 'seeker@demo.loonslab.com', name: 'Nimal Perera', role: Role.SEEKER, phone: '94771234567' });
   if (!(await m.existsBy(SeekerProfile, { userId: seeker.id }))) {
     await m.save(SeekerProfile, { userId: seeker.id, headline: 'Full stack developer', district: 'Colombo', skills: ['React', 'Node.js', 'PostgreSQL'], experience: 4 });
   }
 
   const companyIds: string[] = [];
   for (const [i, e] of employers.entries()) {
-    const owner = await ensureUser({ email: `employer${i + 1}@rassa.lk`, name: `HR - ${e.name}`, role: Role.EMPLOYER });
+    const owner = await ensureUser({ email: `employer${i + 1}@demo.loonslab.com`, name: `HR - ${e.name}`, role: Role.EMPLOYER });
     const slug = e.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const company = (await m.findOneBy(Company, { ownerId: owner.id })) ?? (await m.save(Company, { ...e, slug, ownerId: owner.id, website: `https://${slug}.lk` }));
     companyIds.push(company.id);
@@ -103,7 +103,7 @@ async function main() {
     });
   }
 
-  console.log('Done. Demo logins (password Password123): admin@rassa.lk, seeker@rassa.lk, employer1@rassa.lk ... employer4@rassa.lk');
+  console.log('Done. Demo logins (password Password123): admin@demo.loonslab.com, seeker@demo.loonslab.com, employer1@demo.loonslab.com ... employer4@demo.loonslab.com');
   await dataSource.destroy();
 }
 

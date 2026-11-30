@@ -2,8 +2,7 @@
 import Link from 'next/link';
 import { Box, Button, Card, CardActionArea, Chip, Container, Grid, Paper, Stack, Typography } from '@mui/material';
 import ArrowForward from '@mui/icons-material/ArrowForward';
-import WhatsApp from '@mui/icons-material/WhatsApp';
-import Sms from '@mui/icons-material/SmsOutlined';
+import MailOutline from '@mui/icons-material/MailOutlineRounded';
 import NotificationsActive from '@mui/icons-material/NotificationsActiveOutlined';
 import Verified from '@mui/icons-material/Verified';
 import Campaign from '@mui/icons-material/CampaignOutlined';
@@ -121,7 +120,7 @@ export default function HomeView({ stats, categories, jobs, companies }: {
           <Grid size={{ xs: 12, md: 6 }}>
             <Paper sx={{ p: { xs: 3, md: 4 }, height: '100%', background: 'linear-gradient(135deg, #0D9488 0%, #14B8A6 100%)', color: '#fff', position: 'relative', overflow: 'hidden' }}>
               <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
-                <WhatsApp /> <Sms /> <NotificationsActive />
+                <MailOutline /> <NotificationsActive />
               </Stack>
               <Typography variant="h5" fontWeight={800}>{t('home.alertsTitle')}</Typography>
               <Typography sx={{ mt: 1, mb: 3, opacity: 0.9 }}>{t('home.alertsText')}</Typography>

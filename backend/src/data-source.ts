@@ -7,10 +7,11 @@ import { SearchIndexes1795984900000 } from './migrations/1795984900000-SearchInd
 import { DatesAndInterviews1795986249970 } from './migrations/1795986249970-DatesAndInterviews';
 import { PasswordReset1795986857921 } from './migrations/1795986857921-PasswordReset';
 import { TermsConsent1795997491404 } from './migrations/1795997491404-TermsConsent';
+import { CompanyInvites1796077143486 } from './migrations/1796077143486-CompanyInvites';
 import { JobReviewedAt1796000269299 } from './migrations/1796000269299-JobReviewedAt';
 
 /** Listed explicitly (not a folder glob) so bundlers such as Vercel's include them. Add new migrations here. */
-export const MIGRATIONS = [Init1795984817233, SearchIndexes1795984900000, DatesAndInterviews1795986249970, PasswordReset1795986857921, TermsConsent1795997491404, JobReviewedAt1796000269299];
+export const MIGRATIONS = [Init1795984817233, SearchIndexes1795984900000, DatesAndInterviews1795986249970, PasswordReset1795986857921, TermsConsent1795997491404, JobReviewedAt1796000269299, CompanyInvites1796077143486];
 
 config();
 

@@ -1,6 +1,6 @@
 /* customSnackbar.css - modern toast */
 
-/* Map the snackbar's variables to the Rassa.lk MUI theme (light + dark follow automatically) */
+/* Map the snackbar's variables to the Loons Seek MUI theme (light + dark follow automatically) */
 :root {
   --brand-navy: var(--mui-palette-primary-main, #2563eb);
   --link-color: var(--mui-palette-primary-light, #60a5fa);
