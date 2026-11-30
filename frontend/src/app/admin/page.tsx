@@ -25,7 +25,7 @@ type JobFilter = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CLOSED' | 'ALL';
 type JobPage = { items: Job[]; total: number; page: number; pageSize: number; counts: Record<JobFilter, number> };
 const FILTERS: JobFilter[] = ['PENDING', 'APPROVED', 'REJECTED', 'CLOSED', 'ALL'];
 const FILTER_COLORS: Record<JobFilter, 'warning' | 'success' | 'error' | 'default' | 'primary'> = {
-  PENDING: 'warning', APPROVED: 'success', REJECTED: 'error', CLOSED: 'default', ALL: 'primary',
+  PENDING: 'success', APPROVED: 'success', REJECTED: 'error', CLOSED: 'default', ALL: 'primary',
 };
 const PAGE_SIZE = 10;
 
