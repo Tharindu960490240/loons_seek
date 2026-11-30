@@ -127,7 +127,7 @@ export class JobsService {
     const isAdmin = user?.role === Role.ADMIN;
     if (job.status !== JobStatus.APPROVED && !isOwner && !isAdmin) throw new NotFoundException('Job not found');
 
-    if (!isOwner) await this.jobs.increment({ id }, 'views', 1);
+    if (!isOwner && !isAdmin) await this.jobs.increment({ id }, 'views', 1);
 
     let applied = false;
     let saved = false;

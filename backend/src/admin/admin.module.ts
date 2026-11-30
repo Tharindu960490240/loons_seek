@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Module, NotFoundException, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
 import { Application, Company, Job, JobStatus, Payment, PaymentStatus, Role, User } from '../entities';
 import { AuthGuard, Roles } from '../auth/auth.guard';
 import { AlertsModule, AlertsService } from '../alerts/alerts.module';
@@ -9,10 +10,21 @@ import { ConfigService } from '@nestjs/config';
 import { jobApprovedEmail, jobRejectedEmail, toEmailJob } from '../emails/templates';
 
 class RejectDto {
-  @IsOptional() @IsString() @MaxLength(500) reason?: string;
+  /** Required: the employer is emailed this so they know what to fix. */
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : ''))
+  @IsString()
+  @MinLength(5, { message: 'Please give a reason for rejecting this job (at least 5 characters)' })
+  @MaxLength(500)
+  reason = ''; // default so a missing field gives one clear message
 }
+const STATUSES = Object.values(JobStatus);
 class ListDto {
-  @IsOptional() @IsEnum(JobStatus) status?: JobStatus;
+  /** A job status, or ALL. Defaults to PENDING (the review queue). */
+  @IsOptional() @IsIn([...STATUSES, 'ALL']) status?: JobStatus | 'ALL';
+  /** Matches job title, company name or district. */
+  @IsOptional() @IsString() @MaxLength(100) q?: string;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(50) pageSize?: number;
 }
 
 @UseGuards(AuthGuard)
@@ -51,13 +63,38 @@ export class AdminController {
   }
 
   @Get('jobs')
-  list(@Query() q: ListDto) {
-    return this.jobs.find({
-      where: { status: q.status ?? JobStatus.PENDING },
-      relations: { company: true, category: true },
-      order: { createdAt: 'ASC' },
-      take: 100,
-    });
+  async list(@Query() q: ListDto) {
+    const status = q.status ?? JobStatus.PENDING;
+    const page = q.page ?? 1;
+    const pageSize = q.pageSize ?? 10;
+    const term = q.q?.trim();
+
+    // Same search applied to the list and to the per-status counts, so the filter chips match the results
+    const base = () => {
+      const qb = this.jobs.createQueryBuilder('j').leftJoin('j.company', 'company');
+      if (term) {
+        const like = `%${term.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
+        qb.andWhere('(j.title ILIKE :like OR company.name ILIKE :like OR j.district ILIKE :like)', { like });
+      }
+      return qb;
+    };
+
+    const listQb = base().addSelect('company').leftJoinAndSelect('j.category', 'category');
+    if (status !== 'ALL') listQb.andWhere('j.status = :status', { status });
+    // The review queue is first-come-first-served; everything else shows the most recently changed first
+    if (status === JobStatus.PENDING) listQb.orderBy('j.createdAt', 'ASC');
+    else listQb.orderBy('j.updatedAt', 'DESC');
+    listQb.skip((page - 1) * pageSize).take(pageSize);
+
+    const [[items, total], rows] = await Promise.all([
+      listQb.getManyAndCount(),
+      base().select('j.status', 'status').addSelect('COUNT(*)::int', 'n').groupBy('j.status').getRawMany<{ status: JobStatus; n: number }>(),
+    ]);
+    const counts = Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<JobStatus, number>;
+    for (const r of rows) counts[r.status] = Number(r.n);
+    const all = STATUSES.reduce((sum, s) => sum + counts[s], 0);
+
+    return { items, total, page, pageSize, counts: { ...counts, ALL: all } };
   }
 
   @Post('jobs/:id/approve')
@@ -71,7 +108,7 @@ export class AdminController {
 
   @Post('jobs/:id/reject')
   async reject(@Param('id', ParseUUIDPipe) id: string, @Body() dto: RejectDto) {
-    await this.jobs.update(id, { status: JobStatus.REJECTED, rejectReason: dto.reason ?? null });
+    await this.jobs.update(id, { status: JobStatus.REJECTED, rejectReason: dto.reason });
     this.emailEmployer(id, false).catch(() => undefined);
     return this.jobs.findOneBy({ id });
   }
