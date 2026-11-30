@@ -64,15 +64,33 @@ Then **Redeploy** the API. Open your website. It should load.
 
 ## 6. (Optional) Load the demo data
 
+Only for a test or demo database. **Seeding deletes everything first**, then loads a full demo set:
+8 companies (5 verified, 3 with logos), 30 jobs in every status (live, waiting for review, rejected, closed, expired),
+10 job seekers with real PDF CVs, 26 applications in every stage including 5 interviews, saved jobs, job alerts,
+company invites and payment history, with users in English, Sinhala and Tamil.
+
 From your computer, inside `backend/`:
 
 ```bash
 npm install
-DATABASE_URL="<paste the Neon URL from loons-seek-api → Settings → Environment Variables>" npm run seed
+DATABASE_URL="<Neon URL>" BLOB_READ_WRITE_TOKEN="<Blob token>" npm run seed
 ```
 
-Demo logins (password `Password123`): `seeker@demo.loonslab.com`, `employer1@demo.loonslab.com`, `admin@demo.loonslab.com`.
-**Change or delete these accounts before going public.**
+Pass the Blob token too, so the demo CVs and logos are stored where the live site can read them.
+If the database has any account that isn't a demo account, the seed stops instead of deleting it.
+Add `-- --force` only if you are sure (`npm run seed -- --force`).
+
+Demo logins (password `Password123`):
+
+| Who | Email |
+|---|---|
+| Admin | `admin@demo.loonslab.com` (also `moderator@demo.loonslab.com`, Sinhala) |
+| Job seeker with an interview, saved jobs and alerts | `seeker@demo.loonslab.com` |
+| Job seekers in Sinhala / Tamil / brand new | `kavindi@`, `tharshan@` (hired), `ashan@` (empty profile) `demo.loonslab.com` |
+| Employer with many applicants | `employer1@demo.loonslab.com` (Ceylon Tech Labs) |
+| Unverified employers with pending and rejected jobs | `employer3@demo.loonslab.com` (Island Apparel), `employer5@demo.loonslab.com` (Jaffna Fresh Foods, Tamil) |
+
+**Never run the seed on the live database once real people have signed up.**
 
 ## 7. Your own domain
 

@@ -18,7 +18,7 @@ writeFileSync(join(out, 'icons', 'brand-logo.png'), Buffer.from(LOGO_PNG, 'base6
 for (const [n, b64] of Object.entries(ICON_PNG)) writeFileSync(join(out, 'icons', `${n}.png`), Buffer.from(b64, 'base64'));
 
 const jobs: EmailJob[] = [
-  { id: 'a1', title: 'Senior Full Stack Developer (React / Node.js)', company: 'Ceylon Tech Labs', district: 'Colombo', city: 'Colombo 03', salary: 'Rs. 450k – 650k', type: 'Full time', featured: true },
+  { id: 'a1', title: 'Senior Full Stack Developer (React / Node.js)', company: 'Ceylon Tech Labs', district: 'Colombo', city: 'Colombo 03', salary: 'Rs. 450k – 650k', type: 'Full time' },
   { id: 'a2', title: 'QA Automation Engineer', company: 'Ceylon Tech Labs', district: 'Colombo', city: 'Colombo 07', salary: 'Rs. 250k – 380k', type: 'Full time' },
   { id: 'a3', title: 'Accounts Executive', company: 'Serendib Finance PLC', district: 'Kandy', salary: 'Rs. 95k – 125k', type: 'Full time' },
   { id: 'a4', title: 'Front Office Executive', company: 'Lanka Bay Resorts', district: 'Galle', city: 'Unawatuna', salary: 'Rs. 85k – 110k', type: 'Full time' },
