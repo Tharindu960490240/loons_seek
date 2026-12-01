@@ -12,7 +12,6 @@ import WorkOutline from '@mui/icons-material/WorkOutline';
 import ScheduleOutlined from '@mui/icons-material/ScheduleOutlined';
 import BookmarkBorder from '@mui/icons-material/BookmarkBorder';
 import Bookmark from '@mui/icons-material/Bookmark';
-import WhatsApp from '@mui/icons-material/WhatsApp';
 import Verified from '@mui/icons-material/Verified';
 import CheckCircle from '@mui/icons-material/CheckCircle';
 import UploadFile from '@mui/icons-material/UploadFile';
@@ -26,6 +25,7 @@ import { salaryText, timeAgo } from '@/lib/constants';
 import { CompanyAvatar, EmptyState, StatusChip } from '@/components/ui';
 import JobCard from '@/components/JobCard';
 import { useToast } from '@/components/Toast';
+import { ShareButton } from '@/components/ShareButton';
 import { useMobile } from '@/lib/useMobile';
 import Loader from '@/components/Loader';
 
@@ -58,7 +58,6 @@ export default function JobDetailView({ id, initialJob }: { id: string; initialJ
   const salary = salaryText(job.salaryMin, job.salaryMax);
   const closes = new Date(job.expiresAt).toLocaleDateString(lang === 'SI' ? 'si-LK' : lang === 'TA' ? 'ta-LK' : 'en-LK', { day: 'numeric', month: 'short', year: 'numeric' });
   const canApply = job.status === 'APPROVED' && !job.expired;
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
 
   const [saving, setSaving] = useState(false);
   const toggleSave = async () => {
@@ -100,15 +99,7 @@ export default function JobDetailView({ id, initialJob }: { id: string; initialJ
         <Button fullWidth variant="outlined" startIcon={job.saved ? <Bookmark /> : <BookmarkBorder />} onClick={toggleSave} loading={saving} loadingPosition="start" disabled={user?.role === 'EMPLOYER' || user?.role === 'ADMIN'}>
           {job.saved ? t('job.saved') : t('job.save')}
         </Button>
-        <IconButton
-          aria-label={t('job.share')}
-          component="a"
-          target="_blank"
-          href={`https://wa.me/?text=${encodeURIComponent(`${job.title} – ${job.company?.name}\n${shareUrl}`)}`}
-          sx={{ border: 1, borderColor: 'divider', color: '#25D366' }}
-        >
-          <WhatsApp />
-        </IconButton>
+        <ShareButton title={job.title} text={job.company?.name} />
       </Stack>
     </Stack>
   );
@@ -202,9 +193,7 @@ export default function JobDetailView({ id, initialJob }: { id: string; initialJ
         <IconButton onClick={toggleSave} loading={saving} disabled={user?.role === 'EMPLOYER' || user?.role === 'ADMIN'} aria-label={t('job.save')} sx={{ border: 1, borderColor: 'divider', width: 48, height: 48, color: job.saved ? 'primary.main' : undefined }}>
           {job.saved ? <Bookmark /> : <BookmarkBorder />}
         </IconButton>
-        <IconButton component="a" target="_blank" aria-label={t('job.share')} href={`https://wa.me/?text=${encodeURIComponent(`${job.title} – ${job.company?.name}\n${shareUrl}`)}`} sx={{ border: 1, borderColor: 'divider', width: 48, height: 48, color: '#25D366' }}>
-          <WhatsApp />
-        </IconButton>
+        <ShareButton title={job.title} text={job.company?.name} sx={{ width: 48, height: 48, flexShrink: 0 }} />
         {job.applied ? (
           <Button fullWidth size="large" variant="contained" color="success" startIcon={<CheckCircle />} disabled sx={{ height: 48 }}>{t('job.applied')}</Button>
         ) : (
