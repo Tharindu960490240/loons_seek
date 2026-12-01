@@ -36,11 +36,12 @@ export const theme = createTheme({
     light: {
       palette: {
         primary: { main: brand.blue, light: '#60A5FA', dark: brand.blueDark, contrastText: '#fff' },
-        secondary: { main: brand.amber, light: '#FCD34D', dark: '#B45309', contrastText: '#1F1300' },
+        // Filled chips and buttons always use white text, so every colour is a shade that keeps white readable
+        secondary: { main: '#D97706', light: '#FBBF24', dark: '#B45309', contrastText: '#fff' },
         success: { main: brand.green, contrastText: '#fff' },
-        info: { main: brand.sky },
-        warning: { main: '#F97316' },
-        error: { main: '#E11D48' },
+        info: { main: '#0284C7', contrastText: '#fff' },
+        warning: { main: '#D97706', contrastText: '#fff' },
+        error: { main: '#E11D48', contrastText: '#fff' },
         background: { default: brand.bg, paper: '#FFFFFF' },
         text: { primary: brand.ink, secondary: brand.slate },
         divider: 'rgba(15,23,42,0.08)',
@@ -48,10 +49,13 @@ export const theme = createTheme({
     },
     dark: {
       palette: {
-        primary: { main: '#7AA2FF', light: '#A5C0FF', dark: '#4F7BF5', contrastText: '#0B1220' },
-        secondary: { main: '#FBBF24', contrastText: '#1F1300' },
-        success: { main: '#34D399' },
-        info: { main: '#38BDF8' },
+        // Same rule in dark mode: white text on every filled chip and button
+        primary: { main: '#3B82F6', light: '#60A5FA', dark: '#2563EB', contrastText: '#fff' },
+        secondary: { main: '#D97706', light: '#FBBF24', dark: '#B45309', contrastText: '#fff' },
+        success: { main: '#059669', contrastText: '#fff' },
+        info: { main: '#0284C7', contrastText: '#fff' },
+        warning: { main: '#D97706', contrastText: '#fff' },
+        error: { main: '#E11D48', contrastText: '#fff' },
         background: { default: '#0B1220', paper: '#111A2E' },
         text: { primary: '#E2E8F0', secondary: '#94A3B8' },
         divider: 'rgba(226,232,240,0.08)',

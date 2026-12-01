@@ -131,10 +131,10 @@ export default function HomeView({ stats, categories, jobs, companies }: {
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <Paper sx={{ p: { xs: 3, md: 4 }, height: '100%', background: 'linear-gradient(135deg, #2563EB 0%, #4F46E5 100%)', color: '#fff' }}>
-              <Campaign sx={{ mb: 2, color: '#FCD34D' }} />
+              <Campaign sx={{ mb: 2 }} />
               <Typography variant="h5" fontWeight={800}>{t('home.employerTitle')}</Typography>
               <Typography sx={{ mt: 1, mb: 3, opacity: 0.9 }}>{t('home.employerText')}</Typography>
-              <Button component={Link} href="/register?role=EMPLOYER" variant="contained" color="secondary">
+              <Button component={Link} href="/register?role=EMPLOYER" variant="contained" sx={{ bgcolor: '#fff', color: '#4338CA', '&:hover': { bgcolor: '#EEF2FF' } }}>
                 {t('nav.postJob')}
               </Button>
             </Paper>
