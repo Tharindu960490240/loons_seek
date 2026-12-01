@@ -15,6 +15,8 @@ import Email from '@mui/icons-material/EmailOutlined';
 import WhatsApp from '@mui/icons-material/WhatsApp';
 import { api, downloadFile } from '@/lib/api';
 import { EmptyState, StatusChip } from '@/components/ui';
+import { Spinner } from '@/components/Loader';
+import { useBusy } from '@/lib/useBusy';
 import { initials, timeAgo } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/components/Toast';
@@ -37,6 +39,9 @@ export default function ApplicantsPage({ params }: { params: Promise<{ id: strin
   const [filter, setFilter] = useState('ALL');
   const [open, setOpen] = useState<string | null>(null);
   const [scheduling, setScheduling] = useState<Applicant | null>(null);
+  const { run, isBusy } = useBusy();
+  // The status the employer just picked, shown straight away while the server saves it
+  const [pending, setPending] = useState<Record<string, string>>({});
 
   const load = () => api(`/applications/job/${id}`).then(setData);
   useEffect(() => {
@@ -44,15 +49,20 @@ export default function ApplicantsPage({ params }: { params: Promise<{ id: strin
   }, [id]);
 
   const setStatus = async (appId: string, status: string) => {
-    await api(`/applications/${appId}/status`, { method: 'PATCH', json: { status } });
-    toast(t(`status.${status}`));
-    load();
+    setPending((p) => ({ ...p, [appId]: status }));
+    await run(`status:${appId}`, async () => {
+      await api(`/applications/${appId}/status`, { method: 'PATCH', json: { status } });
+      await load();
+      toast(t(`status.${status}`));
+    });
+    setPending(({ [appId]: _, ...rest }) => rest); // on failure this falls back to the saved status
   };
 
-  const getCv = async (a: Applicant) => {
-    await downloadFile(`/applications/${a.id}/cv`, a.cvName ?? `${a.user.name}-cv.pdf`);
-    if (a.status === 'SUBMITTED') load();
-  };
+  const getCv = (a: Applicant) =>
+    run(`cv:${a.id}`, async () => {
+      await downloadFile(`/applications/${a.id}/cv`, a.cvName ?? `${a.user.name}-cv.pdf`);
+      if (a.status === 'SUBMITTED') await load(); // downloading marks the application as viewed
+    });
 
   if (!data) return <Loader />;
   const list = data.applications.filter((a) => filter === 'ALL' || a.status === filter);
@@ -65,7 +75,7 @@ export default function ApplicantsPage({ params }: { params: Promise<{ id: strin
         <Typography variant="h5" sx={{ mt: 1 }}>{t('emp.applicants')}: {data.job.title}</Typography>
       </Box>
       <Tabs value={filter} onChange={(_, v) => setFilter(v)} variant="scrollable" allowScrollButtonsMobile>
-        <Tab value="ALL" label={`All (${data.applications.length})`} />
+        <Tab value="ALL" label={`${t('admin.filter.ALL')} (${data.applications.length})`} />
         {STATUSES.map((s) => <Tab key={s} value={s} label={`${t(`status.${s}`)} (${count(s)})`} />)}
       </Tabs>
       {list.length === 0 && <EmptyState title={t('dash.empty')} />}
@@ -89,11 +99,20 @@ export default function ApplicantsPage({ params }: { params: Promise<{ id: strin
               </Box>
             </Stack>
             <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1, '& > *': { flex: { xs: '1 1 auto', md: '0 0 auto' } } }}>
-              <Button variant="outlined" startIcon={<Download />} onClick={() => getCv(a)}>{t('emp.downloadCv')}</Button>
+              <Button variant="outlined" startIcon={<Download />} onClick={() => getCv(a)} loading={isBusy(`cv:${a.id}`)} loadingPosition="start">{t('emp.downloadCv')}</Button>
               <Button variant={a.interviewAt ? 'text' : 'contained'} color="secondary" startIcon={<EventAvailable />} onClick={() => setScheduling(a)}>
                 {a.interviewAt ? t('emp.reschedule') : t('emp.scheduleInterview')}
               </Button>
-              <Select size="small" value={a.status} onChange={(e) => setStatus(a.id, e.target.value)} renderValue={(v) => <StatusChip status={v} />} sx={{ minWidth: 150, borderRadius: 999 }}>
+              <Select
+                size="small"
+                value={pending[a.id] ?? a.status}
+                onChange={(e) => setStatus(a.id, e.target.value)}
+                disabled={isBusy(`status:${a.id}`)}
+                renderValue={(v) => <StatusChip status={v} />}
+                // While saving, the arrow becomes the spinner
+                IconComponent={isBusy(`status:${a.id}`) ? () => <Box sx={{ mr: 1.25, display: 'grid' }}><Spinner size={20} /></Box> : undefined}
+                sx={{ minWidth: 150, borderRadius: 999, '&.Mui-disabled .MuiSelect-select': { WebkitTextFillColor: 'unset' } }}
+              >
                 {STATUSES.map((s) => <MenuItem key={s} value={s}>{t(`status.${s}`)}</MenuItem>)}
               </Select>
             </Stack>
@@ -160,9 +179,16 @@ function InterviewDialog({ applicant, onClose, onDone }: { applicant: Applicant;
     }
   };
 
+  const [cancelling, setCancelling] = useState(false);
   const cancel = async () => {
-    await api(`/applications/${applicant.id}/interview/cancel`, { method: 'POST' });
-    onDone();
+    setCancelling(true);
+    try {
+      await api(`/applications/${applicant.id}/interview/cancel`, { method: 'POST' });
+      onDone();
+    } catch (e) {
+      toast((e as Error).message, 'error');
+      setCancelling(false);
+    }
   };
 
   return (
@@ -187,10 +213,10 @@ function InterviewDialog({ applicant, onClose, onDone }: { applicant: Applicant;
         </Stack>
       </DialogContent>
       <DialogActions sx={{ p: 3, pt: 0, pb: mobile ? 'calc(24px + env(safe-area-inset-bottom))' : 3, justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
-        <Box>{applicant.interviewAt && <Button color="error" onClick={cancel}>{t('emp.cancelInterview')}</Button>}</Box>
+        <Box>{applicant.interviewAt && <Button color="error" onClick={cancel} loading={cancelling} disabled={busy}>{t('emp.cancelInterview')}</Button>}</Box>
         <Stack direction="row" spacing={1}>
-          <Button onClick={onClose}>{t('common.cancel')}</Button>
-          <Button variant="contained" onClick={submit} loading={busy} disabled={!when?.isValid()}>
+          <Button onClick={onClose} disabled={busy || cancelling}>{t('common.cancel')}</Button>
+          <Button variant="contained" onClick={submit} loading={busy} disabled={!when?.isValid() || cancelling}>
             {t('emp.sendInvite')}
           </Button>
         </Stack>

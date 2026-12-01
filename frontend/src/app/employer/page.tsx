@@ -47,13 +47,18 @@ function EmployerHome() {
     }
   }, [params, router, toast, t]);
 
+  const [closing, setClosing] = useState<string | null>(null); // id of the job being closed or reopened
   const setClosed = async (job: Job, close: boolean) => {
+    if (closing) return;
+    setClosing(job.id);
     try {
       await api(`/jobs/${job.id}/${close ? 'close' : 'reopen'}`, { method: 'POST' });
+      await Promise.all([api<Stats>('/jobs/mine/stats').then(setStats), api<Job[]>('/jobs/mine/list').then(setJobs)]);
       toast(close ? t('status.CLOSED') : t('emp.reopen'), 'info', { title: job.title });
-      load();
     } catch (e) {
       toast((e as Error).message, 'error');
+    } finally {
+      setClosing(null);
     }
   };
 
@@ -99,9 +104,9 @@ function EmployerHome() {
                 <Button variant="outlined" color="secondary" startIcon={<BoltRounded />} onClick={() => setFeatureJob(j)}>{t('emp.feature')}</Button>
               )}
               {j.status === 'CLOSED' ? (
-                <Button onClick={() => setClosed(j, false)}>{t('emp.reopen')}</Button>
+                <Button onClick={() => setClosed(j, false)} loading={closing === j.id} disabled={!!closing && closing !== j.id}>{t('emp.reopen')}</Button>
               ) : (
-                <Button color="inherit" onClick={() => setClosed(j, true)}>{t('emp.close')}</Button>
+                <Button color="inherit" onClick={() => setClosed(j, true)} loading={closing === j.id} disabled={!!closing && closing !== j.id}>{t('emp.close')}</Button>
               )}
             </Box>
           </Stack>

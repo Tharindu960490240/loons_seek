@@ -3,7 +3,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import {
   Alert, Box, Button, Card, Checkbox, Chip, FormControl, FormControlLabel, FormGroup, FormLabel, Grid, IconButton,
-  InputLabel, MenuItem, Paper, Select, Stack, Switch, TextField, ToggleButton, ToggleButtonGroup, Typography,
+  InputLabel, MenuItem, Paper, Select, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography,
 } from '@mui/material';
 import DeleteOutline from '@mui/icons-material/DeleteOutline';
 import WhatsApp from '@mui/icons-material/WhatsApp';
@@ -17,6 +17,8 @@ import { DISTRICTS } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { useToast } from '@/components/Toast';
+import { useBusy } from '@/lib/useBusy';
+import { BusySwitch } from '@/components/ui';
 import Loader from '@/components/Loader';
 
 type Channel = 'EMAIL' | 'SMS' | 'WHATSAPP';
@@ -40,6 +42,7 @@ function AlertsInner() {
   const [digest, setDigest] = useState<Dayjs | null>(dayjs().tz(LK_TZ).hour(8).minute(0));
 
   const [digestMode, setDigestMode] = useState<'scheduled' | 'daily'>('scheduled');
+  const { run, isBusy, anyBusy } = useBusy();
   // Channels switched on by the server (email only until SMS/WhatsApp are set up)
   const [enabled, setEnabled] = useState<Channel[]>(['EMAIL']);
   const emailOnly = enabled.length === 1 && enabled[0] === 'EMAIL';
@@ -58,8 +61,8 @@ function AlertsInner() {
   const toggleChannel = (c: Channel) =>
     setForm({ ...form, channels: form.channels.includes(c) ? form.channels.filter((x) => x !== c) : [...form.channels, c] });
 
-  const create = async () => {
-    try {
+  const create = () =>
+    run('create', async () => {
       await api('/alerts', {
         method: 'POST',
         json: {
@@ -70,33 +73,24 @@ function AlertsInner() {
           digestTime: form.frequency === 'DAILY' && digestMode === 'scheduled' && digest?.isValid() ? digest.minute(digest.minute() < 30 ? 0 : 30).format('HH:mm') : undefined,
         },
       });
+      await load();
       toast(t('common.saved'));
       setForm({ ...form, keywords: '', district: '', categoryId: '' });
-      load();
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    }
-  };
+    });
 
-  const toggleActive = async (a: AlertRow) => {
-    try {
+  const toggleActive = (a: AlertRow) =>
+    run(`toggle:${a.id}`, async () => {
       await api(`/alerts/${a.id}`, { method: 'PATCH', json: { channels: a.channels, active: !a.active } });
-      toast(a.active ? 'Alert paused' : 'Alert turned on', 'info');
-      load();
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    }
-  };
+      await load();
+      toast(a.active ? t('alerts.paused') : t('alerts.resumed'), 'info');
+    });
 
-  const remove = async (id: string) => {
-    try {
+  const remove = (id: string) =>
+    run(`delete:${id}`, async () => {
       await api(`/alerts/${id}`, { method: 'DELETE' });
+      await load();
       toast(t('alerts.deleted'), 'info');
-      load();
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    }
-  };
+    });
 
   return (
     <Grid container spacing={3}>
@@ -164,7 +158,7 @@ function AlertsInner() {
                 slotProps={{ textField: { fullWidth: true, helperText: 'Sri Lanka time' } }}
               />
             )}
-            <Button variant="contained" size="large" onClick={create} disabled={!form.channels.length}>{t('common.save')}</Button>
+            <Button variant="contained" size="large" onClick={create} loading={isBusy('create')} disabled={!form.channels.length || (anyBusy && !isBusy('create'))}>{t('common.save')}</Button>
           </Stack>
         </Paper>
       </Grid>
@@ -185,8 +179,8 @@ function AlertsInner() {
                   </Stack>
                 </Box>
                 <Stack direction="row" sx={{ alignItems: 'center' }}>
-                  <Switch checked={a.active} onChange={() => toggleActive(a)} />
-                  <IconButton onClick={() => remove(a.id)} aria-label={t('common.delete')}><DeleteOutline /></IconButton>
+                  <BusySwitch checked={a.active} onChange={() => toggleActive(a)} loading={isBusy(`toggle:${a.id}`)} disabled={anyBusy && !isBusy(`toggle:${a.id}`)} slotProps={{ input: { 'aria-label': a.keywords || t('alerts.title') } }} />
+                  <IconButton onClick={() => remove(a.id)} loading={isBusy(`delete:${a.id}`)} disabled={anyBusy && !isBusy(`delete:${a.id}`)} aria-label={t('common.delete')}><DeleteOutline /></IconButton>
                 </Stack>
               </Stack>
             </Card>

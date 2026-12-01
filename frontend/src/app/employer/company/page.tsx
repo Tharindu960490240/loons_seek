@@ -9,6 +9,7 @@ import { CompanyAvatar } from '@/components/ui';
 import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { useToast } from '@/components/Toast';
+import { useBusy } from '@/lib/useBusy';
 import ChangePasswordCard from '@/components/ChangePasswordCard';
 import Loader from '@/components/Loader';
 
@@ -19,6 +20,7 @@ export default function CompanyProfilePage() {
   const { refresh } = useAuth();
   const toast = useToast();
   const [c, setC] = useState<CompanyLite | null>(null);
+  const { run, isBusy, anyBusy } = useBusy();
 
   useEffect(() => {
     api<CompanyLite>('/companies/me/profile').then(setC);
@@ -27,28 +29,24 @@ export default function CompanyProfilePage() {
   if (!c) return <Loader />;
   const set = (k: keyof CompanyLite) => (e: { target: { value: string } }) => setC({ ...c, [k]: e.target.value });
 
-  const save = async () => {
-    try {
+  const save = () =>
+    run('save', async () => {
       await api('/companies/me/profile', {
         method: 'PUT',
         json: { name: c.name, website: c.website || undefined, about: c.about || undefined, industry: c.industry || undefined, district: c.district || undefined, size: c.size || undefined },
       });
       await refresh();
       toast(t('common.saved'));
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    }
-  };
+    });
 
-  const uploadLogo = async (file?: File) => {
+  const uploadLogo = (file?: File) => {
     if (!file) return;
     const fd = new FormData();
     fd.append('logo', file);
-    try {
+    return run('logo', async () => {
       setC(await api('/companies/me/logo', { method: 'POST', body: fd }));
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    }
+      toast(t('common.saved'));
+    });
   };
 
   return (
@@ -62,9 +60,9 @@ export default function CompanyProfilePage() {
               <Typography variant="h6">{c.name}</Typography>
               {c.verified && <Verified color="info" />}
             </Stack>
-            <Button component="label" startIcon={<UploadFile />} size="small" sx={{ mt: 1 }}>
+            <Button component="label" startIcon={<UploadFile />} size="small" sx={{ mt: 1 }} loading={isBusy('logo')} loadingPosition="start" disabled={anyBusy && !isBusy('logo')}>
               {t('form.logo')}
-              <input hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => uploadLogo(e.target.files?.[0])} />
+              <input hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { uploadLogo(e.target.files?.[0]); e.target.value = ''; }} />
             </Button>
           </Box>
         </Stack>
@@ -91,7 +89,7 @@ export default function CompanyProfilePage() {
           </Grid>
         </Grid>
         <TextField label={t('form.about')} value={c.about ?? ''} onChange={set('about')} multiline minRows={5} />
-        <Box><Button variant="contained" size="large" onClick={save}>{t('common.save')}</Button></Box>
+        <Box><Button variant="contained" size="large" onClick={save} loading={isBusy('save')} disabled={anyBusy && !isBusy('save')}>{t('common.save')}</Button></Box>
       </Stack>
     </Paper>
     <Box sx={{ maxWidth: 560 }}><ChangePasswordCard /></Box>

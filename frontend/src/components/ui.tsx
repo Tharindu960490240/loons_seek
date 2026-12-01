@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { Avatar, Box, Button, Chip, Paper, Stack, Typography, type ChipProps } from '@mui/material';
+import { Avatar, Box, Button, Chip, Paper, Stack, Switch, Typography, type ChipProps, type SwitchProps } from '@mui/material';
+import { Spinner } from '@/components/Loader';
 import Computer from '@mui/icons-material/Computer';
 import AccountBalance from '@mui/icons-material/AccountBalance';
 import Savings from '@mui/icons-material/Savings';
@@ -91,5 +92,19 @@ export function PageTitle({ title, subtitle, action }: { title: string; subtitle
       </Box>
       {action}
     </Stack>
+  );
+}
+
+/** A Switch that shows a spinner over its knob while the server confirms the change. */
+export function BusySwitch({ loading, ...props }: SwitchProps & { loading?: boolean }) {
+  return (
+    <Box sx={{ position: 'relative', display: 'inline-flex' }}>
+      <Switch {...props} disabled={props.disabled || loading} />
+      {loading && (
+        <Box sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
+          <Spinner size={22} />
+        </Box>
+      )}
+    </Box>
   );
 }

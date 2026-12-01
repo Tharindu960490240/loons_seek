@@ -11,6 +11,7 @@ import { DISTRICTS } from '@/lib/constants';
 import { useI18n, LANG_LABELS } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { useToast } from '@/components/Toast';
+import { useBusy } from '@/lib/useBusy';
 import ChangePasswordCard from '@/components/ChangePasswordCard';
 import Loader from '@/components/Loader';
 
@@ -22,13 +23,14 @@ export default function ProfilePage() {
   const toast = useToast();
   const [account, setAccount] = useState({ name: user?.name ?? '', phone: user?.phone ?? '', language: user?.language ?? ('EN' as Lang) });
   const [p, setP] = useState<Profile | null>(null);
+  const { run, isBusy, anyBusy } = useBusy();
 
   useEffect(() => {
     api<Profile>('/profile').then(setP).catch(() => undefined);
   }, []);
 
-  const save = async () => {
-    try {
+  const save = () =>
+    run('save', async () => {
       await api('/auth/me', { method: 'PATCH', json: { ...account, phone: account.phone || '' } });
       await api('/profile', {
         method: 'PUT',
@@ -37,21 +39,16 @@ export default function ProfilePage() {
       setLang(account.language);
       await refresh();
       toast(t('common.saved'));
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    }
-  };
+    });
 
-  const uploadCv = async (file?: File) => {
+  const uploadCv = (file?: File) => {
     if (!file) return;
     const fd = new FormData();
     fd.append('cv', file);
-    try {
+    return run('cv', async () => {
       setP(await api<Profile>('/profile/cv', { method: 'POST', body: fd }));
       toast(t('common.saved'));
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    }
+    });
   };
 
   if (!p) return <Loader />;
@@ -100,7 +97,7 @@ export default function ProfilePage() {
                 {(Object.keys(LANG_LABELS) as Lang[]).map((l) => <MenuItem key={l} value={l}>{LANG_LABELS[l]}</MenuItem>)}
               </Select>
             </FormControl>
-            <Box><Button variant="contained" size="large" onClick={save}>{t('common.save')}</Button></Box>
+            <Box><Button variant="contained" size="large" onClick={save} loading={isBusy('save')} disabled={anyBusy && !isBusy('save')}>{t('common.save')}</Button></Box>
           </Stack>
         </Paper>
       </Grid>
@@ -111,14 +108,14 @@ export default function ProfilePage() {
             <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', p: 1.5, borderRadius: '12px', bgcolor: 'action.hover', mb: 2 }}>
               <Description color="primary" />
               <Typography sx={{ flex: 1 }} noWrap>{p.cvName}</Typography>
-              <Button size="small" startIcon={<Download />} onClick={() => downloadFile('/profile/cv', p.cvName ?? 'cv')}>CV</Button>
+              <Button size="small" startIcon={<Download />} onClick={() => run('download', () => downloadFile('/profile/cv', p.cvName ?? 'cv'))} loading={isBusy('download')} loadingPosition="start">CV</Button>
             </Stack>
           ) : (
             <Typography color="text.secondary" sx={{ mb: 2 }}>{t('profile.noCv')}</Typography>
           )}
-          <Button component="label" variant="outlined" fullWidth startIcon={<UploadFile />} sx={{ py: 1.5, borderStyle: 'dashed' }}>
+          <Button component="label" variant="outlined" fullWidth startIcon={<UploadFile />} sx={{ py: 1.5, borderStyle: 'dashed' }} loading={isBusy('cv')} loadingPosition="start" disabled={anyBusy && !isBusy('cv')}>
             {t('profile.uploadCv')}
-            <input hidden type="file" accept=".pdf,.doc,.docx" onChange={(e) => uploadCv(e.target.files?.[0])} />
+            <input hidden type="file" accept=".pdf,.doc,.docx" onChange={(e) => { uploadCv(e.target.files?.[0]); e.target.value = ''; }} />
           </Button>
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>PDF / Word · max 4 MB</Typography>
         </Paper>

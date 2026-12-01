@@ -74,6 +74,10 @@ export const theme = createTheme({
     button: { textTransform: 'none', fontWeight: 600 },
   },
   components: {
+    MuiIconButton: {
+      // Icon buttons (save, delete) spin with the same Loons Seek spinner while waiting
+      defaultProps: { loadingIndicator: <Spinner size={22} /> },
+    },
     MuiButton: {
       // Every <Button loading> shows the Loons Seek spinner
       defaultProps: { disableElevation: true, loadingIndicator: <Spinner size={20} color="inherit" /> },

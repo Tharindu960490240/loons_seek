@@ -60,11 +60,20 @@ export default function JobDetailView({ id, initialJob }: { id: string; initialJ
   const canApply = job.status === 'APPROVED' && !job.expired;
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
 
+  const [saving, setSaving] = useState(false);
   const toggleSave = async () => {
     if (!user) return router.push(`/login?next=/jobs/${id}`);
-    const r = await api<{ saved: boolean }>(`/jobs/${id}/save`, { method: 'POST' });
-    setJob({ ...job, saved: r.saved });
-    if (r.saved) toast(t('job.saved'), 'info');
+    if (saving) return;
+    setSaving(true);
+    try {
+      const r = await api<{ saved: boolean }>(`/jobs/${id}/save`, { method: 'POST' });
+      setJob({ ...job, saved: r.saved });
+      if (r.saved) toast(t('job.saved'), 'info');
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const onApplyClick = () => {
@@ -88,7 +97,7 @@ export default function JobDetailView({ id, initialJob }: { id: string; initialJ
         <Button size="large" variant="contained" onClick={onApplyClick} disabled={!canApply || job.isOwner}>{t('job.apply')}</Button>
       )}
       <Stack direction="row" spacing={1}>
-        <Button fullWidth variant="outlined" startIcon={job.saved ? <Bookmark /> : <BookmarkBorder />} onClick={toggleSave} disabled={user?.role === 'EMPLOYER' || user?.role === 'ADMIN'}>
+        <Button fullWidth variant="outlined" startIcon={job.saved ? <Bookmark /> : <BookmarkBorder />} onClick={toggleSave} loading={saving} loadingPosition="start" disabled={user?.role === 'EMPLOYER' || user?.role === 'ADMIN'}>
           {job.saved ? t('job.saved') : t('job.save')}
         </Button>
         <IconButton
@@ -190,7 +199,7 @@ export default function JobDetailView({ id, initialJob }: { id: string; initialJ
           '.dark &': { bgcolor: 'rgba(11,18,32,.94)' },
         }}
       >
-        <IconButton onClick={toggleSave} disabled={user?.role === 'EMPLOYER' || user?.role === 'ADMIN'} aria-label={t('job.save')} sx={{ border: 1, borderColor: 'divider', width: 48, height: 48, color: job.saved ? 'primary.main' : undefined }}>
+        <IconButton onClick={toggleSave} loading={saving} disabled={user?.role === 'EMPLOYER' || user?.role === 'ADMIN'} aria-label={t('job.save')} sx={{ border: 1, borderColor: 'divider', width: 48, height: 48, color: job.saved ? 'primary.main' : undefined }}>
           {job.saved ? <Bookmark /> : <BookmarkBorder />}
         </IconButton>
         <IconButton component="a" target="_blank" aria-label={t('job.share')} href={`https://wa.me/?text=${encodeURIComponent(`${job.title} – ${job.company?.name}\n${shareUrl}`)}`} sx={{ border: 1, borderColor: 'divider', width: 48, height: 48, color: '#25D366' }}>
